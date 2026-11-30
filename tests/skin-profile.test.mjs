@@ -74,3 +74,13 @@ test('all compatible multi-select combinations preserve the declared priority ru
 });
 
 test('configured SMTP enables requested result delivery by default and explicit false disables it',async()=>{const configured={...env};delete configured.SKIN_PROFILE_EMAIL_ENABLED;assert.equal((await run(undefined,{env:configured,method:'GET'})).data.email,true);assert.equal((await run(undefined,{env:{...configured,SKIN_PROFILE_EMAIL_ENABLED:'false'},method:'GET'})).data.email,false);});
+
+test('consumer research API validates both new answers before forwarding and requires new receiver acknowledgement',async()=>{
+ const payload={action:'research-v2',submissionId:'12345678-1234-4234-8234-123456789012',problem:0,routine:0,unmet:0,concept:0,price:0,reason:null,awareness:3,concerns:[0,4,9],consent:true};
+ const saved={ok:true,spreadsheetId:'1mNlfIPPEO1eEm6L8RsmRuCZ0A5jVkX2MpnpPY2RhVAA',submissionId:payload.submissionId,researchSchema:'consumer-research-v3'};
+ const r=await run(payload,{saved});assert.equal(r.statusCode,200);assert.deepEqual(r.calls[0].body.concerns,[0,4,9]);assert.equal(r.calls[0].body.awareness,3);assert.equal(r.messages.length,0);
+ assert.equal((await run(payload)).statusCode,503);
+ for(const extra of [{awareness:undefined},{concerns:undefined},{awareness:4},{concerns:[]},{concerns:[0,1,2,3]},{concerns:[8,0]},{concerns:[1,1]}]){
+  const rejected=await run({...payload,...extra},{saved});assert.equal(rejected.statusCode,400);assert.equal(rejected.calls.length,0);
+ }
+});

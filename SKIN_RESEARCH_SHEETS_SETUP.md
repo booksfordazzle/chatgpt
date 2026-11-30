@@ -1,3 +1,5 @@
+> Consumer research expansion (30 November 2026): update the existing saveSkinResearch function and deploy a new Apps Script version **before** releasing the website. See [CONSUMER_RESEARCH_UPDATE.md](CONSUMER_RESEARCH_UPDATE.md). Historical live checks below apply only to the older five-question schema.
+
 > Live verification completed on 20 November 2026. PR #1 was merged by the owner (production commit 552f4b79fe3b286617e7478826408927508791fd); Vercel deployed successfully. /skin-profile returns 200 and /api/skin-profile reports researchV2=true. After the owner ran setupSkinResearch, a controlled POST returned 200/ok=true and connector readback confirmed all five answer labels in Skin Research (sheetId872547125). Repeating the same submission ID returned 200 and left exactly one row. Reserved test ID: 00000000-0000-4000-8000-202611200001. This is a synthetic verification row, not consumer research; exclude it from analysis. No secrets were exposed or existing Sheet1/Explanation data altered. Earlier default-off/unverified deployment notes below are historical.
 
 # Skin Research Google Sheets connection

@@ -36,3 +36,32 @@ test('Standalone setup preserves its secret and its public receiver authenticate
  vm.createContext(ctx);vm.runInContext(readFileSync(new URL('../google-apps-script/SkinResearchStandalone.gs',import.meta.url),'utf8'),ctx);ctx.setupSkinResearch();const secret=props.SKIN_PROFILE_RESEARCH_SECRET;ctx.setupSkinResearch();assert.equal(props.SKIN_PROFILE_RESEARCH_SECRET,secret);ctx.saveSkinResearch=input=>{assert(locked);calls.push(input);return{ok:true};};
  const send=token=>ctx.doPost({postData:{contents:JSON.stringify({...data,token,action:'skin-research-v2'})}});assert.equal(send('bad').ok,false);assert.equal(calls.length,0);assert.equal(send(secret).ok,true);assert.equal(calls.length,1);assert.equal(locked,false);
 });
+
+test('extended research stores readable awareness and three concerns, preserves legacy rows and deduplicates',()=>{
+ const r=receiver();assert.equal(r.save(data).ok,true);
+ const previous=structuredClone(r.rows[1]),extended={...data,submissionId:'12345678-1234-4234-8234-123456789099',awareness:3,concerns:[7,0,9]};
+ const reply=r.save(extended);assert.equal(reply.ok,true);assert.equal(reply.researchSchema,'consumer-research-v3');
+ assert.deepEqual(r.rows[1],previous);assert.equal(r.rows.length,3);
+ assert(r.rows[2].includes('Όχι, το ακούω πρώτη φορά.'));
+ assert(r.rows[2].includes('Η μυρωδιά του | Η τιμή | Άλλο'));
+ assert.equal(r.save({...extended,concerns:[9,7,0]}).ok,true);assert.equal(r.rows.length,3);
+ assert.equal(r.save({...extended,concerns:[8]}).ok,false);
+});
+test('extended receiver rejects missing awareness and invalid or contradictory concern arrays',()=>{
+ for(const extra of [{awareness:3},{concerns:[0]},{awareness:4,concerns:[0]},{awareness:0,concerns:[]},{awareness:0,concerns:[0,1,2,3]},{awareness:0,concerns:[8,0]},{awareness:0,concerns:[9,9]}]){
+  const r=receiver();assert.equal(r.save({...data,...extra}).ok,false);assert.equal(r.rows.length,0);
+ }
+});
+test('extended transport requires acknowledgement of the new stored schema',async()=>{
+ const payload={...data,awareness:0,concerns:[0,1,2]},ack={ok:true,spreadsheetId:RESEARCH_SPREADSHEET_ID,submissionId};
+ await assert.rejects(saveResearchToSheets(payload,{env,fetchImpl:async()=>Response.json(ack)}));
+ await saveResearchToSheets(payload,{env,fetchImpl:async()=>Response.json({...ack,researchSchema:'consumer-research-v3'})});
+});
+
+test('research extension appends columns without moving historical or reordered data',()=>{
+ const first=receiver();assert(first.save(data).ok);
+ const old=first.rows.map(row=>row.slice(0,9).reverse()),r=receiver(old),previous=structuredClone(old[1]);
+ const result=r.save({...data,submissionId:'12345678-1234-4234-8234-123456789098',awareness:0,concerns:[8]});
+ assert.equal(result.ok,true);assert.deepEqual(r.rows[1],previous);
+ assert.equal(r.rows[0].length,11);assert(r.rows[2].includes('Δεν με προβληματίζει κάτι'));
+});

@@ -318,3 +318,13 @@
  #profile-research #research-back{background:transparent;border:0;box-shadow:none;}
  #profile-research #research-next{background:#dbd6ca;color:#080808;border:0;border-radius:6px;}
 }
+
+.profile-page .profile-consumer-label{font-size:11px;letter-spacing:.08em;color:var(--profile-muted);margin:0 0 20px}
+
+/* The ten-option research card scrolls inside its content; navigation remains outside. */
+@media(min-width:901px){
+ #profile-research .profile-question-panel{min-height:0;max-height:calc(100svh - 140px)}
+ #profile-research #research-form{display:flex;flex-direction:column;max-height:calc(100svh - 190px);min-height:0}
+ #profile-research .profile-study-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding-right:8px}
+ #profile-research #research-form>.profile-controls,#profile-research #research-form>.profile-check,#profile-research #research-status{flex:none}
+}
