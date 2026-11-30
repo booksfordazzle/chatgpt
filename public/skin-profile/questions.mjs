@@ -91,6 +91,10 @@ export const researchQuestions=[
   }
 ];
 
+// Awareness precedes the first product-concept prompt to avoid priming familiarity.
+researchQuestions.splice(3,0,{"id": "awareness", "title": "Γνώριζες ότι το beef tallow χρησιμοποιείται ως συστατικό σε προϊόντα περιποίησης;", "options": ["Ναι, το έχω ήδη χρησιμοποιήσει.", "Ναι, έχω σκεφτεί να το δοκιμάσω.", "Το έχω ακούσει, αλλά δεν γνωρίζω πολλά.", "Όχι, το ακούω πρώτη φορά."]});
+researchQuestions.splice(5,0,{"id": "concerns", "title": "Τι θα σε προβλημάτιζε περισσότερο στην αγορά ενός balm προσώπου με beef tallow;", "multiple": true, "maxChoices": 3, "exclusive": [8], "options": ["Η μυρωδιά του", "Η λιπαρότητα που μπορεί να αφήνει", "Η πιθανότητα εμφάνισης σπυριών", "Η ζωική προέλευση", "Η ασφάλεια και η ποιότητα της πρώτης ύλης", "Η έλλειψη επιστημονικής τεκμηρίωσης", "Η αποτελεσματικότητά του", "Η τιμή", "Δεν με προβληματίζει κάτι", "Άλλο"]});
+
 // Editorial labels only; question IDs and assessment inputs remain unchanged.
 export const chapters=['Ο χρόνος','Η αίσθηση','Η υφή','Η προτεραιότητα','Τα ίχνη του χρόνου','Η αντίδραση','Ο καθαρισμός','Η φροντίδα','Ο ήλιος','Η ουσία'];
 

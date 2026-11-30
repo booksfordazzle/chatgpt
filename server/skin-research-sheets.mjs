@@ -17,6 +17,7 @@ async function saveToSheets(data,{env,fetchImpl},action){
  }
  if(!response.ok)throw Error('unconfirmed');
  const saved=await response.json();
+ if(action==='skin-research-v2'&&data.awareness!==undefined&&saved.researchSchema!=='consumer-research-v3')throw Error('unconfirmed');
  if(action==='skin-quiz-v1'&&saved.sheetName!=='Skin Quiz')throw Error('unconfirmed');
  if(saved.ok!==true||saved.spreadsheetId!==RESEARCH_SPREADSHEET_ID||saved.submissionId!==data.submissionId)throw Error('unconfirmed');
 }
