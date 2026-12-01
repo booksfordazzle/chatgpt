@@ -3,7 +3,7 @@ function doPost(event) {
   var lock = LockService.getScriptLock();
   var locked = false;
   var baseHeaders = ['Email', 'Registered at (UTC)', 'Consent', 'Privacy version', 'Source'];
-  var extraHeaders = ['Consent received at (UTC)', 'Consent text version', 'Locale', 'UTM source', 'UTM medium', 'UTM campaign', 'UTM term', 'UTM content', 'Referrer origin', 'Landing path', 'Welcome email status', 'Welcome email sent at (UTC)', 'Device type', 'device_type', 'os', 'browser', 'landing_page', 'referrer_full', 'screen_width', 'Skin profile marketing consent', 'Skin profile marketing consent at (UTC)', 'Skin profile marketing consent version'];
+  var extraHeaders = ['Consent received at (UTC)', 'Consent text version', 'Locale', 'UTM source', 'UTM medium', 'UTM campaign', 'UTM term', 'UTM content', 'Referrer origin', 'Landing path', 'Welcome email status', 'Welcome email sent at (UTC)', 'Device type', 'device_type', 'os', 'browser', 'landing_page', 'referrer_full', 'screen_width', 'Skin profile marketing consent', 'Skin profile marketing consent at (UTC)', 'Skin profile marketing consent version','Creator attribution'];
   function reply(ok, extra) { return ContentService.createTextOutput(JSON.stringify(Object.assign({ ok: ok }, extra || {}))).setMimeType(ContentService.MimeType.JSON); }
   function bounded(value, limit) { return typeof value === 'string' ? value.trim().replace(/[\x00-\x1f\x7f]/g, '').slice(0, limit) : ''; }
   function cell(value) { value = String(value); return /^[=+\-@]/.test(value) ? "'" + value : value; }
@@ -78,6 +78,7 @@ function doPost(event) {
       var values = {
         'Email': "'" + email, 'Registered at (UTC)': now, 'Consent': 'true',
         'Privacy version': '2026-11-15-sheets-v1', 'Source': source,
+        'Creator attribution': creatorAttributionCell(input.creatorAttribution),
         'Consent received at (UTC)': now, 'Consent text version': requiredConsentVersion, 'Locale': locale,
         'Referrer origin': bounded(input.referrerOrigin, 256), 'Landing path': bounded(input.landingPath, 256),
         'Welcome email status': welcomeEnabled ? (immediateWelcome ? 'pending-immediate-thanks-v1' : 'pending-thanks-v1') : 'disabled',
@@ -109,7 +110,7 @@ function doPost(event) {
       if (existingIndex < 0 && immediateWelcome) return reply(true, {welcomeDelivery: 'immediate', welcomeJob: {rowNumber: savedRowNumber, email: email, locale: locale, registeredAt: now, deliveryMode: 'immediate'}});
       return reply(true, {welcomeDelivery: existingIndex >= 0 ? 'duplicate' : welcomeEnabled ? 'queued' : 'disabled'});
     }
-    return reply(true);
+    return reply(true,{registration:existingIndex>=0?'existing':'new'});
   } catch (_) {
     // Never log personal data, the shared secret, or raw provider errors.
     return reply(false);
@@ -269,7 +270,7 @@ function completeWelcomeImmediate(input, props) {
 /** Delivery-only receipt. Never enrolls the recipient in Waitlist or marketing. */
 function saveSkinProfileDelivery(input, props) {
   var target = '1ptOmDxONI9KD_rLRZp0xGsjJezsOyIP0H3gd5HgleRg';
-  var allowed = ['action','token','spreadsheetId','submissionId','email','result','deliveryConsent','status'];
+  var allowed = ['action','token','spreadsheetId','submissionId','email','result','deliveryConsent','status','creatorAttribution'];
   if (input.spreadsheetId !== target || input.deliveryConsent !== true || input.status !== 'smtp-accepted' ||
       typeof input.submissionId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(input.submissionId) ||
       typeof input.email !== 'string' || input.email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(input.email) ||
@@ -279,13 +280,16 @@ function saveSkinProfileDelivery(input, props) {
   var expected = ['Submission ID','Email','Requested at (UTC)','Result','Delivery consent','Email status'];
   if (sheet.getLastRow() === 0) { sheet.appendRow(expected); sheet.setFrozenRows(1); }
   var headers = sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
-  if (JSON.stringify(headers) !== JSON.stringify(expected)) return {ok:false};
+  if (JSON.stringify(headers.slice(0,expected.length)) !== JSON.stringify(expected)) return {ok:false};
+  if(headers[expected.length]&&headers[expected.length]!=='Creator attribution')return {ok:false};
+  if(!headers[expected.length]){sheet.getRange(1,expected.length+1,1,1).setValues([['Creator attribution']]);}
+  expected=expected.concat(['Creator attribution']);
   var ids = sheet.getLastRow() > 1 ? sheet.getRange(2,1,sheet.getLastRow()-1,1).getDisplayValues() : [];
   var index = ids.findIndex(function(row){return row[0] === input.submissionId;});
   var rowNumber = index < 0 ? sheet.getLastRow()+1 : index+2;
   var safeEmail = "'" + input.email.trim();
   if (index < 0) {
-    var values = [input.submissionId,safeEmail,new Date().toISOString(),input.result,'true','smtp-accepted'];
+    var values = [input.submissionId,safeEmail,new Date().toISOString(),input.result,'true','smtp-accepted',creatorAttributionCell(input.creatorAttribution)];
     var range = sheet.getRange(rowNumber,1,1,expected.length);
     range.setNumberFormat('@'); range.setValues([values]); SpreadsheetApp.flush();
   }
@@ -293,4 +297,14 @@ function saveSkinProfileDelivery(input, props) {
   if (saved[0] !== input.submissionId || String(saved[1]).replace(/^'/,'').toLowerCase() !== input.email.trim().toLowerCase() ||
       saved[3] !== input.result || saved[4] !== 'true' || saved[5] !== 'smtp-accepted') return {ok:false};
   return {ok:true,spreadsheetId:target,submissionId:input.submissionId,sheetName:'Skin Profile Emails'};
+}
+
+/** First/last creator metadata from the authenticated website receiver only. No raw URLs. */
+function creatorAttributionCell(value){
+ if(!value||value.version!==1)return '';
+ function clean(t){if(!t||!/^pc[0-9]{3,10}$/.test(t.creator_id)||! /^[a-f0-9-]{36}$/i.test(t.link_id))return null;
+ var out={creator_id:t.creator_id,link_id:t.link_id};
+ for(var i=0;i<3;i++){var k=['campaign','platform','placement'][i];if(typeof t[k]!=='string'||! /^[a-z0-9][a-z0-9_-]{0,63}$/.test(t[k]))return null;out[k]=t[k];}
+ if(typeof t.touched_at!=='string'||! /^\d{4}-\d{2}-\d{2}T[0-9:.]+Z$/.test(t.touched_at))return null;out.touched_at=t.touched_at;return out;}
+ var last=clean(value.last);return last?JSON.stringify({version:1,first:clean(value.first),last:last}):'';
 }

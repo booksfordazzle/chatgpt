@@ -59,3 +59,7 @@ See `REVIEW.md` for the assessment and verification results. Google Sans is self
 ## Session attribution
 
 Both existing waitlist forms now share first-party session attribution. See [ATTRIBUTION_SETUP.md](ATTRIBUTION_SETUP.md) for exact columns, test links, device detection and the required Apps Script version deployment. No consent fields or consent/policy identifiers were changed. Run `NODE_ENV=development npm run dev` for development-only payload logging; production assets do not set the debug flag.
+
+## Creator referrals and performance
+
+The optional first-party creator system extends the existing consent, Supabase and lead flows. It is disabled by default. See [the audit](CREATOR_SYSTEM_AUDIT.md) and [migration, administrator setup, routing and rollout](CREATOR_SYSTEM_SETUP.md). Admin route: `/admin/creators`. No creator-facing portal, checkout or automatic affiliate payments are enabled.
