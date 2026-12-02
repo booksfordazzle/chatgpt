@@ -160,7 +160,7 @@
 }
 
 /* Email is collected before any personalized result is rendered. */
-.profile-page #profile-results.is-email-gate {max-width:760px;margin-inline:auto}
+.profile-page #profile-results.is-email-gate {width:100%;max-width:760px;margin-inline:auto;padding-inline:clamp(20px,3vw,40px)}
 .profile-page .is-email-gate #result-gate-title {font-size:clamp(32px,4vw,52px);line-height:1.15;margin:0 0 24px}
 .profile-page .is-email-gate .profile-gate-intro {max-width:52ch;line-height:1.7}
 .profile-page .is-email-gate .skin-editorial-actions {display:block;margin-top:var(--heading-content-gap,40px)}
