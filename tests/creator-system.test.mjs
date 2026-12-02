@@ -97,3 +97,29 @@ test('admin CRUD forwards the verified provider token so database RLS is not byp
  const audit=calls.find(c=>c.u.endsWith('/rest/v1/creator_admin_audit'));assert.equal(JSON.parse(audit.i.body).actor,'00000000-0000-4000-8000-000000000001');assert(!audit.i.body.includes('Line one'));
  const logout=await call(createAdminHandler({env:{}}),{data:{action:'logout'}});assert.equal(logout.statusCode,200);assert.match(logout.headers['Set-Cookie'],/Max-Age=0/);
 });
+
+test('administrator recovery emails a provider OTP only to an enabled administrator',async()=>{
+ let message,closed=false;const base=fixture({role:'owner'});
+ const fetchImpl=async(u,i)=>u.includes('/admin/generate_link')?Response.json({id:'00000000-0000-4000-8000-000000000001',email_otp:'123456',hashed_token:'private-hash'}):base.fetchImpl(u,i);
+ const h=createAdminHandler({...base,env:{...env,SMTP_HOST:'smtp-gr.securemail.pro',SMTP_PORT:'465',SMTP_USER:'hello@primalcore.gr',SMTP_PASSWORD:'private'},fetchImpl,createTransport:()=>({sendMail:async m=>{message=m;return {accepted:[m.to]}},close(){closed=true}})});
+ const r=await call(h,{data:{action:'request_reset',email:'owner@example.com'}});
+ assert.equal(r.statusCode,200);assert.equal(message.to,'owner@example.com');assert.match(message.text,/123456/);assert(!r.raw.includes('123456'));assert(!r.raw.includes('private-hash'));assert(closed);assert(!r.headers['Set-Cookie']);
+ const denied=createAdminHandler({...base,fetchImpl:async(u,i)=>u.includes('creator_admin_role')?Response.json(null):fetchImpl(u,i),createTransport:()=>{throw Error('must not send')}});
+ assert.equal((await call(denied,{data:{action:'request_reset',email:'owner@example.com'}})).statusCode,200);
+});
+test('recovery requires valid one-time proof and role before password update; tokens never reach browser',async()=>{
+ const calls=[];const base=fixture({role:'owner'});const h=createAdminHandler({...base,fetchImpl:async(u,i)=>{
+ calls.push({u,i});if(u.endsWith('/auth/v1/verify')){const b=JSON.parse(i.body);assert.deepEqual(b,{type:'recovery',email:'owner@example.com',token:'123456'});return Response.json({user:{id:'00000000-0000-4000-8000-000000000001'},access_token:'recovery-secret'});}
+ if(u.endsWith('/auth/v1/user')&&i.method==='PUT'){assert.equal(i.headers.Authorization,'Bearer recovery-secret');assert.deepEqual(JSON.parse(i.body),{password:'new-private-password'});return Response.json({id:'00000000-0000-4000-8000-000000000001'});}
+ if(u.includes('/logout?scope=global'))return new Response(null,{status:204});return base.fetchImpl(u,i);
+ }});
+ assert.equal((await call(h,{data:{action:'finish_reset',email:'owner@example.com',code:'123456',password:'short'}})).statusCode,400);assert.equal(calls.length,0);
+ const r=await call(h,{data:{action:'finish_reset',email:'owner@example.com',code:'123456',password:'new-private-password'}});assert.equal(r.statusCode,200);assert.match(r.headers['Set-Cookie'],/Max-Age=0/);assert(!r.raw.includes('recovery-secret'));assert(calls.some(c=>c.u.includes('scope=global')));
+ const bad=createAdminHandler({...base,fetchImpl:async()=>new Response('{}',{status:403})});assert.equal((await call(bad,{data:{action:'finish_reset',email:'owner@example.com',code:'000000',password:'new-private-password'}})).statusCode,401);
+});
+test('recovery requests are same-origin and throttled with Retry-After',async()=>{
+ const h=createAdminHandler({...fixture(),fetchImpl:async()=>new Response('{}',{status:400})});
+ assert.equal((await call(h,{data:{action:'request_reset',email:'owner@example.com'},headers:{origin:'https://evil.test'}})).statusCode,403);
+ for(let n=0;n<3;n++)assert.equal((await call(h,{data:{action:'request_reset',email:'owner@example.com'}})).statusCode,200);
+ const r=await call(h,{data:{action:'request_reset',email:'owner@example.com'}});assert.equal(r.statusCode,429);assert(Number(r.headers['Retry-After'])>0);
+});
