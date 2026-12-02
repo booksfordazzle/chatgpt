@@ -1,0 +1,8 @@
+'use strict';
+(() => {
+ const form=document.querySelector('#report-filters'),status=document.querySelector('#status'),rows=document.querySelector('#campaign-rows');
+ const labels={landing_visit:'Επισκέψεις landing',quiz_start:'Ενάρξεις τεστ',quiz_complete:'Ολοκληρώσεις τεστ',email_registration:'Επιβεβαιωμένες εγγραφές email',early_access_signup:'Νέες εγγραφές Early Access'};
+ const percent=n=>n===null?'—':new Intl.NumberFormat('el-GR',{maximumFractionDigits:2}).format(n)+'%';
+ async function load(){form.querySelector('button').disabled=true;rows.replaceChildren();try{const response=await fetch('/api/paid-campaign?'+new URLSearchParams(new FormData(form)),{credentials:'same-origin'});document.querySelector('#sign-in').hidden=response.status!==401;if(!response.ok)throw Error(response.status===401?'Συνδέσου πρώτα ως διαχειριστής.':response.status===400?'Επίλεξε έγκυρη περίοδο έως 90 ημερών.':'Το report δεν είναι διαθέσιμο.');const data=await response.json();for(const m of data.metrics){const row=document.createElement('tr');for(const text of [labels[m.stage],String(m.count),percent(m.from_landing_percent),m.previous_stage?percent(m.previous_stage_percent):'—']){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}rows.append(row);}status.textContent=data.from+' — '+data.to+' · UTC · μόνο καταγεγραμμένη κίνηση με συγκατάθεση';}catch(error){status.textContent=error.message;}finally{form.querySelector('button').disabled=false;}}
+ form.elements.from.value=new Date(Date.now()-29*86400000).toISOString().slice(0,10);form.elements.to.value=new Date().toISOString().slice(0,10);form.onsubmit=e=>{e.preventDefault();void load();};void load();
+})();

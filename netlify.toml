@@ -52,3 +52,14 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[redirects]]
+  from = "/api/paid-campaign"
+  to = "/.netlify/functions/paid-campaign"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/admin/campaign"
+  to = "/admin/campaign.html"
+  status = 200
+  force = true

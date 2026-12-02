@@ -1,6 +1,6 @@
 import {settings} from './core.mjs';
-export function store({env=process.env,fetchImpl=fetch}={}){
- const config=settings(env);
+export function store({env=process.env,fetchImpl=fetch,config:providedConfig}={}){
+ const config=providedConfig||settings(env);
  const headers={apikey:config.key,...(config.key.startsWith('ey')?{Authorization:'Bearer '+config.key}:{})};
  async function request(path,{method='GET',body,token}={}){
   const response=await fetchImpl(config.url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(2500)});

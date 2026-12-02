@@ -8,7 +8,7 @@ const measurementId=process.env.GA4_MEASUREMENT_ID||'';
 if(measurementId&&!/^G-[A-Z0-9]{5,20}$/.test(measurementId))throw Error('Invalid GA4_MEASUREMENT_ID');
 const verification=process.env.GOOGLE_SITE_VERIFICATION||'';
 if(verification&&!/^[A-Za-z0-9_-]{10,200}$/.test(verification))throw Error('Invalid GOOGLE_SITE_VERIFICATION');
-await writeFile(path.join(out,'analytics-config.js'),'window.PrimalAnalyticsConfig = '+JSON.stringify({measurementId,creatorEnabled:process.env.CREATOR_SYSTEM_ENABLED==='true'})+';\n');
+await writeFile(path.join(out,'analytics-config.js'),'window.PrimalAnalyticsConfig = '+JSON.stringify({measurementId,creatorEnabled:process.env.CREATOR_SYSTEM_ENABLED==='true',paidCampaignEnabled:process.env.PAID_CAMPAIGN_TRACKING_ENABLED==='true'})+';\n');
 const escape = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const pages = [];
 const pageImages = new Map();
