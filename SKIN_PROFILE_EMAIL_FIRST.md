@@ -8,4 +8,6 @@ Failed/unavailable delivery keeps the gate and entered fields. SMTP-accepted/sto
 
 `quiz_complete` retains its all-valid-answers plus result-rendered meaning: it now fires after confirmed email delivery when the result appears. `generate_lead` retains confirmed email semantics; marketing and survey event triggers remain unchanged. Reload does not replay completion or lead events. Previously collected metrics are not rewritten; comparisons across this release reflect the new funnel order.
 
-Validation: 164 unit tests and build; browser email-gate tests at 390/1440, existing GA4, optional waitlist, research (320/390/1440) and paid campaign flows. All backend submissions in browser verification use isolated fixtures, not production users or production analytics.
+Validation: 164 unit tests and build; browser email-gate tests at 320/390/768/1440/1920/2560/3840, existing GA4, optional waitlist, research (320/390/1440) and paid campaign flows. All backend submissions in browser verification use isolated fixtures, not production users or production analytics.
+
+Wide-screen layout: the bounded email form uses its own 20–40px horizontal padding. It must not inherit the full-page gutter, which grows with the viewport and previously consumed its entire content width on wide desktops. Browser assertions cover readable input width and viewport bounds at every tested size.
