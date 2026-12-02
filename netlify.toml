@@ -9,6 +9,34 @@
   to = "/.netlify/functions/waitlist"
   status = 200
   force = true
+[[redirects]]
+  from = "/c/:code/:placement"
+  to = "/.netlify/functions/creator-referral?code=:code&placement=:placement"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/c/:code"
+  to = "/.netlify/functions/creator-referral?code=:code"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/api/creator-attribution"
+  to = "/.netlify/functions/creator-attribution"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/api/creator-admin"
+  to = "/.netlify/functions/creator-admin"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/admin/creators/*"
+  to = "/admin/creators.html"
+  status = 200
+[[redirects]]
+  from = "/admin/creators"
+  to = "/admin/creators.html"
+  status = 200
 [[headers]]
   for = "/*"
   [headers.values]

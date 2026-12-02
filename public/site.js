@@ -68,12 +68,13 @@ form.addEventListener('submit', async event => {
   let redirecting = false;
   try {
     await attribution.ready;
+    if(window.PrimalAnalytics?.allowed())await window.PrimalCreator?.ready;
     if(!window.PrimalAnalytics?.allowed()){try{sessionStorage.removeItem('primal-core-attribution-v1');}catch{}}
     const fields = populateAttributionFields(form);
     const payload = { ...fields, email: email.value.trim(), consent: form.elements.consent.checked, lang: document.documentElement.lang, website: form.elements.website.value, source: form.elements.source.value };
     if (window.PRIMAL_DEV === true) console.log('[waitlist payload]', payload);
     const response = await fetch('/api/waitlist', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', ...window.PrimalCreator?.headers() },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(25000)
     });

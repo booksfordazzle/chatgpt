@@ -43,7 +43,7 @@ window.addEventListener('popstate',e=>{if(restoreNavigation(e.state?.primal))sav
 
 // No answers, profile, email or persistent visitor identifiers accompany events.
 function event(name){if(consented&&window.PrimalAnalytics?.allowed()&&available.analytics)void fetch('/api/skin-profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'event',name,consent:true})}).catch(()=>{});}
-async function request(body){const r=await fetch('/api/skin-profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let data={};try{data=await r.json();}catch{}if(!r.ok||data.ok!==true)throw Error(data.code==='email_accepted_storage_unconfirmed'?'email_accepted_storage_unconfirmed':data.code==='rate_limited'?'Περίμενε λίγο πριν δοκιμάσεις ξανά.':'Δεν επιβεβαιώθηκε η αποστολή. Οι επιλογές σου διατηρούνται· δοκίμασε αργότερα.');return data;}
+async function request(body){if(window.PrimalAnalytics?.allowed())await window.PrimalCreator?.ready;const r=await fetch('/api/skin-profile',{method:'POST',headers:{'Content-Type':'application/json',...window.PrimalCreator?.headers()},body:JSON.stringify(body)});let data={};try{data=await r.json();}catch{}if(!r.ok||data.ok!==true)throw Error(data.code==='email_accepted_storage_unconfirmed'?'email_accepted_storage_unconfirmed':data.code==='rate_limited'?'Περίμενε λίγο πριν δοκιμάσεις ξανά.':'Δεν επιβεβαιώθηκε η αποστολή. Οι επιλογές σου διατηρούνται· δοκίμασε αργότερα.');return data;}
 window.addEventListener('primal:analytics-consent',e=>{consented=e.detail.granted;});
 $('#profile-analytics').addEventListener('change',e=>{consented=e.target.checked;});
 fetch('/api/skin-profile',{headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():{}).then(data=>{available={research:data.researchV2===true,analytics:data.analytics===true,email:data.email===true};syncResultMail();if(!ui.research.hidden&&researchStep===researchQuestions.length-1&&!researchSending&&!researchDone&&$('#research-next')){$('#research-next').disabled=!available.research;$('#research-status').textContent=available.research?'':'Η έρευνα δεν δέχεται απαντήσεις αυτή τη στιγμή.';}}).catch(()=>{available.email=false;syncResultMail();});
@@ -99,7 +99,8 @@ function syncResultMail(){
  else if(available.email===false)$('#result-email-status').textContent='Η αποστολή email δεν είναι διαθέσιμη αυτή τη στιγμή.';
 }
 async function subscribeFromSkinProfile(email){
- const response=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({email,consent:true,source:'primal-core-skin-profile',lang:document.documentElement.lang.startsWith('en')?'en':'el',landing_path:'/skin-profile'})});
+ if(window.PrimalAnalytics?.allowed())await window.PrimalCreator?.ready;
+ const response=await fetch('/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',...window.PrimalCreator?.headers()},body:JSON.stringify({email,consent:true,source:'primal-core-skin-profile',lang:document.documentElement.lang.startsWith('en')?'en':'el',landing_path:'/skin-profile'})});
  const confirmation=await response.json().catch(()=>({}));
  if(!response.ok||confirmation.ok!==true)throw Error('waitlist_unconfirmed');
  if(confirmation.registration==='new')window.PrimalAnalytics?.track('early_access_signup');

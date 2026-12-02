@@ -15,8 +15,17 @@
       "includeFiles": "public/assets/{email-bull.png,email-welcome-el.png,email-welcome-en.png,product-gallery-1-1.jpg}"
     },
     "api/skin-profile.js": {
-      "maxDuration": 20,
+      "maxDuration": 45,
       "includeFiles": "public/assets/email-bull.png"
+    },
+    "api/creator-referral.js": {
+      "maxDuration": 20
+    },
+    "api/creator-attribution.js": {
+      "maxDuration": 20
+    },
+    "api/creator-admin.js": {
+      "maxDuration": 20
     }
   },
   "headers": [
@@ -152,6 +161,24 @@
       ],
       "destination": "https://:productionHost/:path*",
       "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/c/:code/:placement",
+      "destination": "/api/creator-referral?code=:code&placement=:placement"
+    },
+    {
+      "source": "/c/:code",
+      "destination": "/api/creator-referral?code=:code"
+    },
+    {
+      "source": "/admin/creators/:code",
+      "destination": "/admin/creators.html"
+    },
+    {
+      "source": "/admin/creators",
+      "destination": "/admin/creators.html"
     }
   ]
 }

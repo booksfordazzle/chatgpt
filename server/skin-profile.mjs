@@ -1,3 +1,4 @@
+import {optionalAttribution,leadMetadata,confirmedConversion} from './creators/attribution.mjs';
 import {researchSheetsSettings,saveResearchToSheets,saveQuizToSheets,saveSkinProfileDeliveryToSheets} from './skin-research-sheets.mjs';
 import nodemailer from 'nodemailer';
 import {smtpSettings} from './welcome-email.mjs';
@@ -45,15 +46,17 @@ export function createSkinProfileHandler({env=process.env,fetchImpl=fetch,create
    if(!mailReady())return reply(503,{ok:false,code:'unavailable'});
    // Only fixed educational content is mailed; no arbitrary HTML or attachments,
    // raw answers, marketing subscription or database writes on this path.
+   const creator=await optionalAttribution(req,{env,fetchImpl});
    const transport=createTransport(smtpSettings(env));
    try{const sent=await transport.sendMail({from:{name:'PRIMAL CORE',address:'hello@primalcore.gr'},replyTo:'hello@primalcore.gr',to:d.email,envelope:{from:'hello@primalcore.gr',to:[d.email]},...skinResultMessage(d.result,env.SITE_URL||undefined)});if(!sent.accepted?.some(a=>String(a).toLowerCase()===d.email.toLowerCase()))throw Error();
-      if(d.submissionId){try{await saveSkinProfileDeliveryToSheets({submissionId:d.submissionId,email:d.email,result:d.result.primary,deliveryConsent:true,status:'smtp-accepted'},{env,fetchImpl});}catch{return reply(503,{ok:false,code:'email_accepted_storage_unconfirmed'});}}
+      if(d.submissionId){try{await saveSkinProfileDeliveryToSheets({submissionId:d.submissionId,email:d.email,result:d.result.primary,deliveryConsent:true,status:'smtp-accepted',...(creator&&env.CREATOR_SHEETS_METADATA_ENABLED==='true'?{creatorAttribution:leadMetadata(creator)}:{})},{env,fetchImpl});}catch{return reply(503,{ok:false,code:'email_accepted_storage_unconfirmed'});}}
+      await confirmedConversion(creator,{name:'generate_lead',email:d.email,form:'result_email'});
       return reply(200,{ok:true,status:d.submissionId?'accepted_and_saved':'accepted'});}catch{return reply(502,{ok:false,code:'send_unconfirmed'});}finally{transport.close();}
   }
   if(d.action==='quiz-save'){if(!sheetsReady()){console.error('[skin-profile:quiz-save] configuration_or_feature_flag_unavailable');return reply(503,{ok:false,code:'unavailable'});}try{await saveQuizToSheets({submissionId:d.submissionId,answers:d.answers,gender:d.gender??null,consent:true},{env,fetchImpl});return reply(200,{ok:true});}catch(error){const category=error?.name==='TimeoutError'?'timeout':error?.message==='unconfirmed'?'receiver_unconfirmed':error?.message==='not_configured'?'configuration_invalid':'transport_or_other';console.error('[skin-profile:quiz-save] '+category);return reply(503,{ok:false,code:'unavailable'});}}
   if(d.action==='research-v2'){
    if(!sheetsReady()){console.error('[skin-profile:research-v2] configuration_or_feature_flag_unavailable');return reply(503,{ok:false,code:'unavailable'});}
-   try{const {action,...answers}=d;await saveResearchToSheets(answers,{env,fetchImpl});return reply(200,{ok:true});}catch(error){const category=error?.name==='TimeoutError'?'timeout':error?.message==='unconfirmed'?'receiver_unconfirmed':error?.message==='not_configured'?'configuration_invalid':'transport_or_other';console.error('[skin-profile:research-v2] '+category);return reply(503,{ok:false,code:'unavailable'});}
+   try{const {action,...answers}=d;await saveResearchToSheets(answers,{env,fetchImpl});const creator=await optionalAttribution(req,{env,fetchImpl});await confirmedConversion(creator,{name:'survey_complete',attempt:d.submissionId});return reply(200,{ok:true});}catch(error){const category=error?.name==='TimeoutError'?'timeout':error?.message==='unconfirmed'?'receiver_unconfirmed':error?.message==='not_configured'?'configuration_invalid':'transport_or_other';console.error('[skin-profile:research-v2] '+category);return reply(503,{ok:false,code:'unavailable'});}
   }
   if(!dbReady()||d.action==='event'&&env.SKIN_PROFILE_ANALYTICS_ENABLED!=='true')return reply(503,{ok:false,code:'unavailable'});
   const entries=d.action==='event'?[{metric:'event:'+d.name}]:['interest','spend','decision'].filter(k=>d[k]!==null).map(k=>({metric:'research:'+k+':'+d[k]}));

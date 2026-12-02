@@ -1,3 +1,4 @@
+import {optionalAttribution,leadMetadata,confirmedConversion} from '../../server/creators/attribution.mjs';
 import { createSubmissionLimiter, rejectsBrowserOrigin } from './lib/request-guard.mjs';
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const SOURCES = new Set(['primal-core-waitlist', 'primal-core-skin-profile', 'primal-core-hero', 'primal-core-footer', 'primal_core_hero', 'primal_core_footer']);
@@ -93,13 +94,14 @@ export function createHandler({ env = process.env, fetchImpl = fetch, onRegister
       return reply(502, false, error, diagnostic);
     };
     try {
+      const creator=await optionalAttribution({headers:event.headers},{env,fetchImpl});
       const signal = AbortSignal.timeout(18000);
       let response = await fetchImpl(endpoint.href, {
         method: 'POST', redirect: 'manual', signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, consent: true, token: secret, locale, source, ...(onRegistered ? { welcomeDelivery: 'immediate-v1' } : {}),
           policyVersion: '2026-11-15-sheets-v1', consentTextVersion: source === 'primal-core-skin-profile' ? 'skin-profile-education-launch-v1' : 'launch-updates-v1',
-          utm, referrerOrigin, landingPath, deviceType, device_type, os, browser, landing_page, referrer_full, screen_width, viewport })
+          ...(creator&&env.CREATOR_SHEETS_METADATA_ENABLED==='true'?{creatorAttribution:leadMetadata(creator)}:{}),utm, referrerOrigin, landingPath, deviceType, device_type, os, browser, landing_page, referrer_full, screen_width, viewport })
       });
       // Apps Script ContentService serves its JSON through this Google-only redirect.
       // Never forward the POST body/shared secret to the redirect destination.
@@ -125,7 +127,9 @@ export function createHandler({ env = process.env, fetchImpl = fetch, onRegister
           catch { try { report({code:'welcome_schedule_failed'}); } catch {} }
         } else { try { report({code:'welcome_job_invalid'}); } catch {} }
       }
-      return reply(200, true, undefined, undefined, result.welcomeDelivery ? {registration:result.welcomeDelivery==='duplicate'?'existing':['immediate','queued','disabled'].includes(result.welcomeDelivery)?'new':'confirmed'} : {});
+      const registration=['new','existing'].includes(result.registration)?result.registration:result.welcomeDelivery==='duplicate'?'existing':['immediate','queued','disabled'].includes(result.welcomeDelivery)?'new':null;
+      if(registration==='new'){await confirmedConversion(creator,{name:'generate_lead',email,form:'waitlist'});await confirmedConversion(creator,{name:'early_access_signup',email,form:'waitlist'});}
+      return reply(200, true, undefined, undefined, registration?{registration}:result.welcomeDelivery?{registration:'confirmed'}:{});
     } catch (error) {
       return storageFailure(error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'google_timeout' : 'google_network_error');
     }

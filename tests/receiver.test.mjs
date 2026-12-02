@@ -52,7 +52,7 @@ test('Sheets saves email, receipt/version/locale/source/attribution and case-ins
 test('Sheets upgrades old five-column headers without overwriting existing rows or consent dates', () => {
   const old = ["'old@example.com", '2026-01-01T00:00:00Z', 'true', '2026-11-14', 'old-source'];
   const r = receiver([legacyHeaders, old]); assert.equal(r.submit({}).ok, true);
-  assert.deepEqual(r.rows[1], old); assert.equal(r.rows[0].length, 27); assert.equal(r.rows[2].length, 27);
+  assert.deepEqual(r.rows[1], old); assert.equal(r.rows[0].length, 28); assert.equal(r.rows[2].length, 28);
 });
 test('unknown sheet layouts fail safely without overwriting data', () => {
   const initial = [['Customer','Email'],['User','existing@example.com']]; const r = receiver(initial);

@@ -5,6 +5,7 @@ import path from 'node:path';
 async function htmlFiles(dir){const out=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())out.push(...await htmlFiles(p));else if(p.endsWith('.html'))out.push(p)}return out}
 test('downloaded HTML resolves navigation and media relative to each file',async()=>{
  for(const file of await htmlFiles('public')){
+  if(file.startsWith('public/admin/'))continue; // Authenticated server UI is not a downloadable public page.
   const html=await readFile(file,'utf8');
   for(const match of html.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
    const url=match[1];if(/^(https?:|mailto:|#)/.test(url))continue;

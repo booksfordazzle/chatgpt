@@ -8,7 +8,7 @@ const measurementId=process.env.GA4_MEASUREMENT_ID||'';
 if(measurementId&&!/^G-[A-Z0-9]{5,20}$/.test(measurementId))throw Error('Invalid GA4_MEASUREMENT_ID');
 const verification=process.env.GOOGLE_SITE_VERIFICATION||'';
 if(verification&&!/^[A-Za-z0-9_-]{10,200}$/.test(verification))throw Error('Invalid GOOGLE_SITE_VERIFICATION');
-await writeFile(path.join(out,'analytics-config.js'),'window.PrimalAnalyticsConfig = '+JSON.stringify({measurementId})+';\n');
+await writeFile(path.join(out,'analytics-config.js'),'window.PrimalAnalyticsConfig = '+JSON.stringify({measurementId,creatorEnabled:process.env.CREATOR_SYSTEM_ENABLED==='true'})+';\n');
 const escape = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const pages = [];
 const pageImages = new Map();
@@ -21,7 +21,8 @@ async function visit(dir) {
   const errorPage = relative === '404.html' || relative === 'en/404.html';
   const url = SITE_URL + canonicalPath(relative);
   let html = (await readFile(file,'utf8')).replaceAll('__SITE_URL__', SITE_URL);
-  if(!html.includes('analytics-config.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace('<head>',`<head><script defer src="${prefix}analytics-config.js"></script><script defer src="${prefix}analytics.js"></script><link rel="stylesheet" href="${prefix}analytics.css">`);}
+  if(!relative.startsWith('admin/')&&!html.includes('analytics-config.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace('<head>',`<head><script defer src="${prefix}analytics-config.js"></script><script defer src="${prefix}analytics.js"></script><link rel="stylesheet" href="${prefix}analytics.css">`);}
+  if(!relative.startsWith('admin/')&&!html.includes('creator-attribution.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace(/(<script[^>]*src="[^"]*analytics\.js"[^>]*><\/script>)/,`<script defer src="${prefix}creator-attribution.js"></script>$1`);}
   if(verification)html=html.replace('</head>',`<meta name="google-site-verification" content="${verification}"></head>`);
   // The error document can be served at any requested depth. Its assets must
   // resolve from the site root, rather than from that nonexistent directory.

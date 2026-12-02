@@ -1,0 +1,6 @@
+import {rejectsBrowserOrigin,createSubmissionLimiter} from '../../netlify/functions/lib/request-guard.mjs';
+export function reply(res,status,data,extra={}){res.statusCode=status;for(const [k,v]of Object.entries({'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff',...extra}))res.setHeader(k,v);res.end(JSON.stringify(data));}
+export async function body(req,max=4096){let raw=req.body;if(raw===undefined){raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>max)throw Error('size');}}if(Buffer.isBuffer(raw))raw=raw.toString();if(typeof raw!=='string')raw=JSON.stringify(raw);if(!raw||Buffer.byteLength(raw)>max)throw Error('size');const data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('body');return data;}
+export function sameOrigin(req){return Boolean(req.headers?.origin)&&!rejectsBrowserOrigin(req.headers)&&!['cross-site','none'].includes(req.headers?.['sec-fetch-site']);}
+export const limiter=createSubmissionLimiter({emailLimit:120,ipLimit:180});
+export function allowedRequest(req){return limiter(String(req.headers?.['x-vercel-forwarded-for']||req.headers?.['x-nf-client-connection-ip']||'local').slice(0,128),req.headers).allowed;}
