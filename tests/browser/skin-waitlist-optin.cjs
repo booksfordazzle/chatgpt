@@ -29,6 +29,7 @@ const { chromium } = require('/opt/codex/runtimes/codex-primary-runtime/dependen
      if(i===0)await page.locator('#question-content [name=gender]').first().check();
      await page.locator('#question-next').click();
     }
+    assert.equal(await page.locator('#result-title').count(),0,'personalized result is absent before email');
     const email = page.locator('#result-email');
     assert.equal(await page.locator('#result-email-form [name=waitlistConsent]').isChecked(),false);
     await email.fill('invalid-email');
@@ -39,6 +40,7 @@ const { chromium } = require('/opt/codex/runtimes/codex-primary-runtime/dependen
     if (scenario!=='without-opt-in') await page.locator('#result-email-form [name=waitlistConsent]').check();
     await page.locator('#result-email-form button').dblclick();
     await page.waitForFunction(() => document.querySelector('#result-email-status')?.textContent.includes('στάλθηκε'));
+    await page.locator('#result-title').waitFor();
     assert.equal(delivered.length,1, 'result email must be submitted once');
     assert.equal(delivered[0].email,'controlled@example.com');
     assert.equal(delivered[0].deliveryConsent,true);
