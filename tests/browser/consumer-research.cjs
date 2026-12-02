@@ -3,10 +3,11 @@ const {chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies
 (async()=>{const browser=await chromium.launch({args:['--no-sandbox']});
 for(const [width,height] of [[320,568],[390,700],[1440,1000]])for(const declines of [false,true]){
  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),requests=[];
- await page.route('**/api/skin-profile',r=>{if(r.request().method()==='GET')return r.fulfill({json:{researchV2:true,email:true,analytics:false}});requests.push(r.request().postDataJSON());return r.fulfill({json:{ok:true}})});
+ await page.route('**/api/skin-profile',r=>{if(r.request().method()==='GET')return r.fulfill({json:{researchV2:true,email:true,analytics:false}});if(r.request().postDataJSON().action==='research-v2')requests.push(r.request().postDataJSON());return r.fulfill({json:{ok:true}})});
  await page.goto('http://localhost:8097/skin-profile');if(await page.locator('#analytics-reject').isVisible())await page.locator('#analytics-reject').click();
  await page.locator('#profile-adult').check();await page.locator('#profile-start button').click();
  for(let i=0;i<10;i++){await page.locator('#question-content [name=answer]').first().check();if(i===0)await page.locator('[name=gender]').first().check();await page.locator('#question-next').click()}
+ await page.locator('#result-email').fill('research-fixture@example.com');await page.locator('[name=deliveryConsent]').check();await page.locator('#result-email-form button').click();await page.locator('#result-title').waitFor();
  await page.locator('#product-interest').click();assert(await page.locator('.profile-consumer-label').isVisible());
  for(let i=0;i<3;i++){await page.locator('[name=research-answer]').first().check();await page.locator('#research-next').click()}
  assert((await page.locator('#research-title').textContent()).includes('Γνώριζες'));await page.locator('[name=research-answer][value="3"]').check();await page.locator('#research-next').click();
