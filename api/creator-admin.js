@@ -1,3 +1,5 @@
+import nodemailer from 'nodemailer';
+import {smtpSettings} from '../server/welcome-email.mjs';
 import {store} from '../server/creators/store.mjs';
 import {cookie,destinations,platforms,statuses,slugPattern,uuidPattern} from '../server/creators/core.mjs';
 import {createSubmissionLimiter} from '../netlify/functions/lib/request-guard.mjs';
@@ -7,7 +9,7 @@ const authHeader=(value,maxAge)=>`${authCookie}=${value}; Path=/; Max-Age=${maxA
 const pick=(data,keys)=>Object.fromEntries(keys.filter(k=>data[k]!==undefined).map(k=>[k,data[k]]));
 function validateCreator(d){if(!Object.keys(d).every(k=>['name','instagram','email','platform','city','status','notes','commission_bps','discount_code','discount_percent'].includes(k)))throw Error('invalid');for(const[k,max]of Object.entries({name:120,instagram:80,email:254,city:100,notes:4000,discount_code:40}))if(d[k]!==undefined&&(typeof d[k]!=='string'||d[k].length>max||(k==='notes'?/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/:/[\x00-\x1f\x7f]/).test(d[k])||k==='name'&&!d[k].trim()))throw Error('invalid');if(d.email&&!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(d.email))throw Error('invalid');if(d.status&&!statuses.includes(d.status)||d.platform&&!platforms.includes(d.platform))throw Error('invalid');for(const[k,max]of Object.entries({commission_bps:10000,discount_percent:100}))if(d[k]!==undefined&&d[k]!==null&&(!Number.isInteger(d[k])||d[k]<0||d[k]>max))throw Error('invalid');return d;}
 function validateLink(d){if(!Object.keys(d).every(k=>['creator_id','placement','campaign','platform','content','destination','enabled'].includes(k))||!uuidPattern.test(d.creator_id)||!slugPattern.test(d.placement)||!slugPattern.test(d.campaign)||!platforms.includes(d.platform)||!Object.hasOwn(destinations,d.destination)||typeof d.enabled!=='boolean'||!/^[a-z0-9][a-z0-9_-]{0,95}$/.test(d.content))throw Error('invalid');return d;}
-export function createAdminHandler(options={}){const loginLimit=createSubmissionLimiter({emailLimit:5,ipLimit:20});return async(req,res)=>{
+export function createAdminHandler(options={}){const loginLimit=createSubmissionLimiter({emailLimit:5,ipLimit:20}),resetLimit=createSubmissionLimiter({emailLimit:3,ipLimit:10}),verifyLimit=createSubmissionLimiter({emailLimit:5,ipLimit:15});return async(req,res)=>{
  res.setHeader('X-Robots-Tag','noindex, nofollow');
  if(!['GET','POST','PATCH','DELETE'].includes(req.method))return reply(res,405,{ok:false});
  if(req.method!=='GET'&&(!sameOrigin(req)||!/application\/json/i.test(req.headers?.['content-type']||'')))return reply(res,403,{ok:false});
@@ -17,9 +19,30 @@ export function createAdminHandler(options={}){const loginLimit=createSubmission
   if(req.method==='POST'){
    if(!allowedRequest(req))return reply(res,429,{ok:false});
    const d=req.creatorBody;
+   if(d.action==='request_reset'||d.action==='finish_reset'){
+    const finish=d.action==='finish_reset',allowed=finish?['action','email','code','password']:['action','email'];
+    if(Object.keys(d).some(k=>!allowed.includes(k))||typeof d.email!=='string'||d.email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(d.email))return reply(res,400,{ok:false});
+    const email=d.email.trim().toLowerCase(),limit=(finish?verifyLimit:resetLimit)(email,req.headers);
+    if(!limit.allowed)return reply(res,429,{ok:false},{'Retry-After':String(limit.retryAfter)});
+    if(!finish){
+     let generated;try{generated=await db.request('/auth/v1/admin/generate_link',{method:'POST',body:{type:'recovery',email}});}catch{return reply(res,200,{ok:true});}
+     const id=generated.id||generated.user?.id;
+     if(!uuidPattern.test(id)||!['owner','manager','viewer'].includes(await db.rpc('creator_admin_role',{p_user:id})))return reply(res,200,{ok:true});
+     if(!/^\d{6,10}$/.test(generated.email_otp))throw Error('recovery_unavailable');
+     const transport=(options.createTransport||nodemailer.createTransport)(smtpSettings(options.env||process.env));
+     try{const sent=await transport.sendMail({from:{name:'PRIMAL CORE',address:'hello@primalcore.gr'},to:email,subject:'PRIMAL CORE — Επαναφορά κωδικού Creators',text:'Ο κωδικός επαναφοράς σου είναι: '+generated.email_otp+'\n\nΆνοιξε https://primalcore.gr/admin/creators και επίλεξε Forgot password? για να ορίσεις νέο κωδικό. Ο κωδικός είναι μίας χρήσης και λήγει σύμφωνα με τις ρυθμίσεις Supabase Auth. Μην τον μοιραστείς. Αν δεν ζήτησες επαναφορά, αγνόησε αυτό το email.'});if(!sent.accepted?.some(a=>String(a).toLowerCase()===email))throw Error('recovery_not_accepted');}finally{transport.close?.();}
+     return reply(res,200,{ok:true});
+    }
+    if(typeof d.code!=='string'||!/^\d{6,10}$/.test(d.code)||typeof d.password!=='string'||d.password.length<12||d.password.length>256)return reply(res,400,{ok:false});
+    let session;try{session=await db.request('/auth/v1/verify',{method:'POST',body:{type:'recovery',email,token:d.code}});}catch{return reply(res,401,{ok:false});}
+    if(!session.access_token||!uuidPattern.test(session.user?.id)||!['owner','manager','viewer'].includes(await db.rpc('creator_admin_role',{p_user:session.user.id})))return reply(res,403,{ok:false});
+    await db.request('/auth/v1/user',{method:'PUT',token:session.access_token,body:{password:d.password}});
+    await db.request('/auth/v1/logout?scope=global',{method:'POST',token:session.access_token});
+    return reply(res,200,{ok:true},{'Set-Cookie':authHeader('',0)});
+   }
    if(d.action==='login'){
     if(Object.keys(d).some(k=>!['action','email','password'].includes(k))||typeof d.email!=='string'||typeof d.password!=='string'||d.email.length>254||d.password.length>256)return reply(res,400,{ok:false});
-    if(!loginLimit(d.email.trim(),req.headers).allowed)return reply(res,429,{ok:false});
+    const loginCheck=loginLimit(d.email.trim(),req.headers);if(!loginCheck.allowed)return reply(res,429,{ok:false},{'Retry-After':String(loginCheck.retryAfter)});
     let session;try{session=await db.request('/auth/v1/token?grant_type=password',{method:'POST',body:{email:d.email,password:d.password}});}catch{return reply(res,401,{ok:false});}
     if(!session.user?.id||!await db.rpc('creator_admin_role',{p_user:session.user.id}))return reply(res,403,{ok:false});
     return reply(res,200,{ok:true},{'Set-Cookie':authHeader(session.access_token,Math.min(session.expires_in||3600,3600))});

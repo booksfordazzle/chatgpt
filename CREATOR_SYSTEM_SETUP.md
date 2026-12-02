@@ -93,3 +93,11 @@ Production smoke check: create one real creator, activate, copy the default/stor
 Rollback: set `CREATOR_SYSTEM_ENABLED=false` in build/runtime and redeploy. Referral endpoints fail closed; existing forms and GA-only consent remain functional. Preserve the new tables for review/retention instead of dropping data. The withdrawal endpoint remains available to clear a previously set cookie.
 
 Optional GA4 reporting: register event-scoped custom dimensions for `creator_id`, `link_id`, `campaign`, `platform` and `placement` if you want to explore them in GA4. The first-party admin dashboard does not depend on these dimensions or on GA4 availability.
+
+## Administrator password recovery
+
+Use **Forgot password?** at `/admin/creators`. The server generates a Supabase recovery OTP and sends it through the existing SMTP transport only for an enabled creator administrator. Enter that one-time code and a new password of at least 12 characters in the dashboard. The server verifies the recovery OTP and current admin role before updating the password, then revokes refresh sessions globally and clears the local admin cookie; sign in afresh. Existing access JWTs may remain valid until their short expiry, subject to provider session validation.
+
+No new SMTP settings, redirect URLs, Supabase email templates, public signup, magic-link login or second authentication provider are required. No password, recovery token, session or OTP enters analytics, URLs, browser storage, logs or API responses. Recovery codes expire according to the project's Supabase Auth email OTP settings and can be used once. Requests return a generic result to avoid revealing administrator membership; request/verification attempts have separate limits. Production email delivery must be checked without sharing the code in chat.
+
+Recovery regression validation: 156 unit tests and build pass; browser fixtures cover code entry, password confirmation and returning to sign-in. These fixtures do not establish live email receipt or a successful owner password change.
