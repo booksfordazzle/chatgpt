@@ -26,6 +26,9 @@
     },
     "api/creator-admin.js": {
       "maxDuration": 20
+    },
+    "api/paid-campaign.js": {
+      "maxDuration": 20
     }
   },
   "headers": [

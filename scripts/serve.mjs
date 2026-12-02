@@ -1,6 +1,7 @@
 import http from 'node:http';
 import creatorReferral from '../api/creator-referral.js';
 import creatorAttribution from '../api/creator-attribution.js';
+import paidCampaign from '../api/paid-campaign.js';
 import creatorAdmin from '../api/creator-admin.js';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -13,6 +14,8 @@ http.createServer(async(req,res)=>{
  try {
   const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if(pathname==='/api/creator-attribution')return await creatorAttribution(req,res);
+  if(pathname==='/api/paid-campaign')return await paidCampaign(req,res);
+  if(pathname==='/admin/campaign'){res.setHeader('Content-Type','text/html');return res.end(await readFile(path.join(root,'admin/campaign.html')));}
   if(pathname==='/api/creator-admin')return await creatorAdmin(req,res);
   if(/^\/c\//.test(pathname)){const parts=pathname.split('/');req.query={code:parts[2],placement:parts[3]||'default'};return await creatorReferral(req,res);}
   if(/^\/admin\/creators(?:\/pc\d+)?$/.test(pathname)){res.setHeader('Content-Type','text/html');return res.end(await readFile(path.join(root,'admin/creators.html')));}

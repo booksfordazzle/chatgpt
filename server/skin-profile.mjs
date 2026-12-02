@@ -1,3 +1,4 @@
+import {confirmPaid} from './paid-campaign.mjs';
 import {optionalAttribution,leadMetadata,confirmedConversion} from './creators/attribution.mjs';
 import {researchSheetsSettings,saveResearchToSheets,saveQuizToSheets,saveSkinProfileDeliveryToSheets} from './skin-research-sheets.mjs';
 import nodemailer from 'nodemailer';
@@ -51,6 +52,7 @@ export function createSkinProfileHandler({env=process.env,fetchImpl=fetch,create
    try{const sent=await transport.sendMail({from:{name:'PRIMAL CORE',address:'hello@primalcore.gr'},replyTo:'hello@primalcore.gr',to:d.email,envelope:{from:'hello@primalcore.gr',to:[d.email]},...skinResultMessage(d.result,env.SITE_URL||undefined)});if(!sent.accepted?.some(a=>String(a).toLowerCase()===d.email.toLowerCase()))throw Error();
       if(d.submissionId){try{await saveSkinProfileDeliveryToSheets({submissionId:d.submissionId,email:d.email,result:d.result.primary,deliveryConsent:true,status:'smtp-accepted',...(creator&&env.CREATOR_SHEETS_METADATA_ENABLED==='true'?{creatorAttribution:leadMetadata(creator)}:{})},{env,fetchImpl});}catch{return reply(503,{ok:false,code:'email_accepted_storage_unconfirmed'});}}
       await confirmedConversion(creator,{name:'generate_lead',email:d.email,form:'result_email'});
+      if(d.submissionId)await confirmPaid(req,'email_registration',d.email,{env,fetchImpl});
       return reply(200,{ok:true,status:d.submissionId?'accepted_and_saved':'accepted'});}catch{return reply(502,{ok:false,code:'send_unconfirmed'});}finally{transport.close();}
   }
   if(d.action==='quiz-save'){if(!sheetsReady()){console.error('[skin-profile:quiz-save] configuration_or_feature_flag_unavailable');return reply(503,{ok:false,code:'unavailable'});}try{await saveQuizToSheets({submissionId:d.submissionId,answers:d.answers,gender:d.gender??null,consent:true},{env,fetchImpl});return reply(200,{ok:true});}catch(error){const category=error?.name==='TimeoutError'?'timeout':error?.message==='unconfirmed'?'receiver_unconfirmed':error?.message==='not_configured'?'configuration_invalid':'transport_or_other';console.error('[skin-profile:quiz-save] '+category);return reply(503,{ok:false,code:'unavailable'});}}

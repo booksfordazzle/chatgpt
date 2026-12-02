@@ -74,7 +74,7 @@ form.addEventListener('submit', async event => {
     const payload = { ...fields, email: email.value.trim(), consent: form.elements.consent.checked, lang: document.documentElement.lang, website: form.elements.website.value, source: form.elements.source.value };
     if (window.PRIMAL_DEV === true) console.log('[waitlist payload]', payload);
     const response = await fetch('/api/waitlist', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', ...window.PrimalCreator?.headers() },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', ...window.PrimalCreator?.headers(),...(window.PrimalAnalyticsConfig?.paidCampaignEnabled===true&&window.PrimalAnalytics?.allowed()?{'x-primal-analytics-consent':'granted'}:{}),...(new URLSearchParams(location.search).get('pc_internal')==='1'?{'x-primal-campaign-exclude':'1'}:{}) },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(25000)
     });
