@@ -74,62 +74,109 @@
   }
 }
 
+.history-compact {
+  --story-width: 1160px;
+}
 .history-compact .chapter-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 30vw, 350px);
+  align-items: center;
+  column-gap: clamp(36px, 8vw, 120px);
+  width: min(var(--story-width), calc(100% - var(--page-gutter) * 2));
   min-height: 0;
+  margin-inline: auto;
+  padding-block: clamp(44px, 7vw, 92px);
+  border-bottom: 1px solid rgba(241, 240, 233, .13);
 }
 .history-compact .scroll-chapter .chapter-content {
-  min-height: clamp(390px, 68svh, 620px);
-  padding-block: clamp(44px, 8svh, 84px);
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
 }
-@media (min-width: 761px) {
-  .history-compact .scroll-chapter .chapter-content :is(h1, :where(.chapter-title)) {
-    width: 48%;
-  }
+.history-compact .scroll-chapter .chapter-content :is(h1, :where(.chapter-title)) {
+  width: 100%;
+  max-width: 19ch;
 }
-.history-compact .chapter-body,
-.history-compact .chapter-footnote {
-  width: 48%;
+.history-compact .scroll-chapter .chapter-body,
+.history-compact .scroll-chapter .chapter-footnote {
+  width: 100%;
+  max-width: 54ch;
 }
-.history-compact .scroll-chapter .chapter-image:not(.chapter-product-cutout) {
-  inset: 50% clamp(5%, 10vw, 14%) auto auto;
-  width: min(42%, clamp(219px, 38.25svh, 348px));
+.history-compact .scroll-chapter .chapter-body {
+  color: #bdbab1;
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.7;
+  margin-top: 0;
+}
+.history-compact .chapter-content :is(h1, .chapter-title) + .chapter-body {
+  margin-top: clamp(20px, 4vw, 40px);
+}
+.history-compact .chapter-conclusion .chapter-body {
+  margin-bottom: clamp(20px, 4vw, 40px);
+}
+.history-compact .scroll-chapter .chapter-image {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  width: 100%;
   height: auto;
-  aspect-ratio: 9 / 16;
   object-fit: contain;
   object-position: center;
-  translate: 0 -50%;
   clip-path: none;
+}
+.history-compact .scroll-chapter .chapter-image:not(.chapter-product-cutout) {
+  aspect-ratio: 9 / 16;
+  background: #080808;
+}
+.history-compact .scroll-chapter .chapter-image.chapter-product-cutout {
+  width: min(68%, 210px);
+  justify-self: center;
+  scale: none;
 }
 .history-compact .scroll-chapter .chapter-veil {
   display: none;
 }
-
+.history-compact .story-signature {
+  display: block;
+  width: min(100%, 158px);
+  height: auto;
+  margin-bottom: 24px;
+}
+.history-compact .history-navigation {
+  position: static;
+  width: fit-content;
+  margin: 20px auto 0;
+  transform: none;
+  background: transparent;
+  border-color: transparent;
+}
+.history-compact .history-navigation a {
+  min-width: 44px;
+  min-height: 44px;
+}
+.history-compact .history-navigation a[aria-current="location"] {
+  box-shadow: inset 0 -1px currentColor;
+}
 @media (max-width: 760px) {
-  .history-compact .history-navigation {
-    bottom: calc(52px + env(safe-area-inset-bottom));
+  .history-compact .chapter-frame {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+    padding-block: 34px;
   }
   .history-compact .scroll-chapter .chapter-image {
-    position: relative;
-    display: block;
-    inset: auto;
-  }
-  .history-compact .scroll-chapter .chapter-image:not(.chapter-product-cutout) {
-    inset: auto;
-    width: min(72%, 208px);
-    margin-inline: auto;
-    translate: none;
+    grid-column: 1;
+    grid-row: 2;
+    width: min(100%, 230px);
+    justify-self: center;
   }
   .history-compact .scroll-chapter .chapter-image.chapter-product-cutout {
-    width: 100%;
-    height: clamp(120px, 22svh, 180px);
-    object-position: center;
+    grid-row: 1;
+    width: min(52%, 154px);
   }
-  .history-compact .scroll-chapter .chapter-content {
-    min-height: 0;
-    padding-block: 36px 48px;
-  }
-  .history-compact .chapter-body,
-  .history-compact .chapter-footnote {
-    width: 100%;
+  .history-compact #history-beliefs .chapter-content {
+    grid-row: 2;
   }
 }
