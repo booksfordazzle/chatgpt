@@ -11,6 +11,7 @@
 .scroll-chapter .chapter-body strong{color:var(--text)}
 .scroll-chapter .chapter-body .button{margin-top:24px}
 .scroll-chapter .history-development-note{font-size:15px!important;line-height:1.75}
+#history-opening .chapter-image{object-position:center 16%}
 .scroll-chapter[data-beat="notice"] .chapter-image{object-position:50% 25%;width:65%}
 .scroll-chapter[data-beat="discover"] .chapter-image{object-position:75% center}
 .scroll-chapter[data-beat="simplify"] .chapter-image{object-position:35% center}
