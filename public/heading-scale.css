@@ -38,10 +38,9 @@ h2:not(:where(.chapter-title)){font-size:max(20px,clamp(24px,3vw,41.25px))}
 @media(max-width:760px){.ingredient-film .ingredient-film-title{font-size:max(20px,clamp(24.15px,6.0375vw,34.5px))}}
 .hero-content #hero-title{font-size:clamp(38.016px,4.9896vw,76.032px)}
 @media(max-width:760px){.hero-content #hero-title{font-size:clamp(19.008px,5.346vw,40.392px)}}
-.hero-signup #hero-waitlist-title{font-size:max(20px,clamp(21px,2.625vw,36px))}
+.hero-signup #hero-waitlist-title{font-size:clamp(16px,1.65vw,24px)}
 .contact-photo .contact-help h2:not(:where(.chapter-title)){font-size:max(20px,clamp(16.5px,1.35vw,21px))}
 @media(max-width:1100px){.contact-photo .contact-help h2:not(:where(.chapter-title)){font-size:max(20px,16.5px)}}
-@media(min-width:1101px){.hero-signup #hero-waitlist-title{font-size:max(20px,clamp(39.6px,5.1975vw,79.2px))}}
 
 /* philosophy.css */
 .philosophy-page h2:not(:where(.chapter-title)){font-size:max(20px,clamp(31.5px,4.2vw,60px))}
