@@ -97,17 +97,10 @@
 }
 .history-compact .scroll-chapter .chapter-content h1 {
   width: 100%;
-  max-width: 22ch;
-  margin-block: 0 24px;
-  color: var(--text);
-  font-size: clamp(30px, 4vw, 55px);
-}
-.history-compact .story-final-principle {
-  max-width: 28ch;
+  max-width: none;
   margin: 0;
   color: var(--text);
-  font-size: clamp(23px, 3vw, 34px);
-  line-height: 1.2;
+  font-size: clamp(30px, 3.6vw, 52px);
 }
 .history-compact .scroll-chapter .chapter-body {
   width: 100%;
