@@ -38,30 +38,28 @@ async function context(browser,{mode='blocked',hidden=false}={}){
  return context;
 }
 async function completeIntro(page,{screenshot}={}){
- let entered=false,peak=false,left=false,form=false;
+ let entered=false,peak=false,form=false;
  for(let i=0;i<130;i++){
   const s=await state(page);
   assert(!s.static,'Motion-enabled cold visit must not use stacked static text');
-  assert(!(s.title>.05&&s.signup>.05),'Only one hero chapter may be visible');
+  if(s.signup>.05)assert(s.title>.98,'Title stays visible during signup reveal');
   if(!peak&&s.title>.02&&s.title<.95)entered=true;
   if(s.title>.98){
    if(!peak&&screenshot)await page.screenshot({path:screenshot+'-title.png'});
    peak=true;
   }
-  if(peak&&s.title>.02&&s.title<.95)left=true;
   if(s.signup>.99){form=true;assert(!s.inert);break}
   await page.waitForTimeout(60);
  }
  const samples=await page.evaluate(()=>window.heroSamples);
  let recordedPeak=false;
  for(const s of samples){
-  assert(!(s.title>.05&&s.signup>.05),'Recorded startup frames must not show both chapters: '+JSON.stringify(s));
+  if(recordedPeak||s.signup>.05)assert(s.title>.98,'Title stays visible once revealed');
   if(!recordedPeak&&s.title>.02&&s.title<.95)entered=true;
   if(s.title>.98)recordedPeak=true;
-  if(recordedPeak&&s.title>.02&&s.title<.95)left=true;
  }
  peak=peak||recordedPeak;
- assert(entered&&peak&&left&&form,JSON.stringify({entered,peak,left,form}));
+ assert(entered&&peak&&form,JSON.stringify({entered,peak,form}));
  if(screenshot)await page.screenshot({path:screenshot+'-signup.png'});
 }
 (async()=>{

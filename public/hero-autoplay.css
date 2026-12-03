@@ -15,3 +15,8 @@ html .hero-autoplay.is-hero-static .hero-sticky{height:auto;min-height:calc(var(
 .hero-autoplay .hero-signup .consent span{background:rgba(0,0,0,.82);padding:4px 8px;border-radius:4px}
 .hero-autoplay .hero-signup .form-status:not(:empty){background:rgba(0,0,0,.85);padding:8px 12px;border-radius:8px}
 .hero-autoplay #hero-waitlist-title,.hero-autoplay.is-hero-static #hero-title{position:relative}
+
+/* Reserve both positions during the intro so the visible headline stays put. */
+.hero-autoplay.has-timed-reveal #hero-title,
+.hero-autoplay.has-timed-reveal .hero-signup{position:static;transform:none}
+.hero-autoplay.has-timed-reveal .hero-signup{margin-top:clamp(16px,3vw,32px)}

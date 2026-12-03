@@ -112,7 +112,7 @@ if (film) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let viewportWidth = innerWidth, finishedIntro = false, userPaused = false;
   let nearViewport = true, playPending = false, generation = 0, frameTask = null, loadTimer, alternateSource;
-  let posterClock = null, posterFrame = null;
+  let posterClock = null, posterFrame = null, revealedTitle = 0;
   const captureViewport = () => {
     const root = document.documentElement;
     root.style.setProperty('--hero-viewport-height', `${innerHeight}px`);
@@ -120,21 +120,17 @@ if (film) {
     root.classList.toggle('hero-viewport-short', innerHeight <= 800);
     root.classList.toggle('hero-viewport-small', innerHeight <= 650);
   };
-  function alignHeadings() {
-    const heading = signup.querySelector('#hero-waitlist-title');
-    const offset = heading.offsetTop + heading.offsetHeight / 2 - signup.offsetHeight / 2;
-    scene.style.setProperty('--hero-heading-offset', `${offset}px`);
-  }
   function paint(titleOpacity, signupOpacity, shade) {
-    scene.style.setProperty('--hero-title-opacity', String(titleOpacity));
+    revealedTitle = Math.max(revealedTitle, titleOpacity);
+    scene.style.setProperty('--hero-title-opacity', String(revealedTitle));
     scene.style.setProperty('--hero-signup-opacity', String(signupOpacity));
     scene.style.setProperty('--hero-shade-opacity', String(shade));
     // Keep the chapter targets in sync with the clock directly as well,
     // so recovery does not depend on stylesheet-variable resolution timing.
-    title.style.opacity = String(titleOpacity);
+    title.style.opacity = String(revealedTitle);
     signup.style.opacity = String(signupOpacity);
     signup.inert = signupOpacity < .05;
-    title.setAttribute('aria-hidden', String(titleOpacity < .01));
+    title.setAttribute('aria-hidden', String(revealedTitle < .01));
   }
   function stopPosterFrames() {
     if (posterFrame !== null) cancelAnimationFrame(posterFrame);
@@ -143,7 +139,7 @@ if (film) {
   }
   function finishIntro() {
     finishedIntro = true; stopPosterFrames(); posterClock = null;
-    scene.classList.remove('is-hero-poster-intro'); paint(0, 1, 1);
+    scene.classList.remove('is-hero-poster-intro'); paint(1, 1, 1);
   }
   function resumePosterFrames() {
     if (!posterClock || posterFrame !== null || reduced.matches || document.hidden || !nearViewport || finishedIntro) return;
@@ -221,9 +217,8 @@ if (film) {
     const phase = Math.min(1, Math.max(0, (time - start) / Math.max(.01, duration - .05 - start)));
     const ease = value => { const t = Math.min(1, Math.max(0, value)); return t * t * (3 - 2 * t); };
     const titleIn = ease((time - Math.max(0, start - 1.25)) / (.18 * Math.max(.01, duration - .05 - start)));
-    const titleOut = ease((phase - .4) / .15);
     const signupIn = ease((phase - .62) / .2);
-    paint(titleIn * (1 - titleOut), signupIn, titleIn);
+    paint(titleIn, signupIn, Math.max(revealedTitle, titleIn));
     if (signupIn >= .999) finishIntro();
   }
   function syncToggle() {
@@ -259,7 +254,7 @@ if (film) {
     generation++; playPending = false; cancelFrames(); stopPosterFrames(); clearTimeout(loadTimer);
     film.pause(); film.defaultMuted = true; film.muted = true; film.playsInline = true;
     film.loop = true; film.autoplay = !reduced.matches && !userPaused; film.controls = false;
-    captureViewport(); alignHeadings();
+    captureViewport();
     if (reduced.matches) { readableFallback(); syncToggle(); return; }
     scene.classList.remove('is-hero-static'); scene.classList.add('has-timed-reveal');
     if (finishedIntro) finishIntro(); else if (posterClock) { updateReveal(); resumePosterFrames(); } else paint(0, 0, 0);
@@ -314,12 +309,9 @@ if (film) {
   }, { passive: true }));
   addEventListener('resize', () => {
     if (innerWidth !== viewportWidth || !matchMedia('(pointer: coarse)').matches) { viewportWidth = innerWidth; captureViewport(); }
-    alignHeadings();
   }, { passive: true });
   addEventListener('pagehide', () => { film.pause(); stopPosterFrames(); });
   addEventListener('pageshow', () => { stopPosterFrames(); playHero(); resumePosterFrames(); });
-  if (typeof ResizeObserver === 'function') new ResizeObserver(alignHeadings).observe(signup);
-  document.fonts.ready.then(alignHeadings);
   desktop.addEventListener('change', configure); reduced.addEventListener('change', configure); configure();
 }
 
