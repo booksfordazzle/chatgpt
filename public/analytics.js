@@ -35,7 +35,17 @@
   function boot(){
     if(!allowed())clearCookies();const en=document.documentElement.lang.startsWith('en');
     const panel=document.createElement('section');panel.id='analytics-consent';panel.setAttribute('aria-labelledby','analytics-consent-title');panel.setAttribute('role','region');panel.hidden=choice!==null;
-    panel.innerHTML=`<div><h2 id="analytics-consent-title">${en?'Your privacy choices':'Η επιλογή σου για το απόρρητο'}</h2><p>${en?'With your permission, we use Google Analytics and first-party measurement of creator referrals and paid campaigns to measure visits and completed actions. Forms work without analytics.':'Επίλεξε αν επιτρέπεις Google Analytics και first-party μέτρηση παραπομπών δημιουργών και διαφημιστικών καμπανιών για επισκέψεις και ολοκληρωμένες ενέργειες. Οι φόρμες λειτουργούν και χωρίς analytics.'}</p><a href="${en?'/en/privacy':'/privacy'}">${en?'Privacy policy':'Πολιτική απορρήτου'}</a></div><div class="analytics-consent-actions"><button id="analytics-reject" type="button">${en?'Reject optional':'Απόρριψη προαιρετικών'}</button><button id="analytics-accept" type="button">${en?'Accept analytics':'Αποδοχή analytics'}</button></div>`;
+    panel.innerHTML=`
+      <p id="analytics-consent-title">${en?'This website uses optional cookies to measure visits and referrals.':'Αυτή η ιστοσελίδα χρησιμοποιεί προαιρετικά cookies για στατιστικά επισκέψεων και παραπομπών.'}</p>
+      <div class="analytics-consent-actions">
+        <button id="analytics-accept" type="button">${en?'Accept':'Αποδοχή'}</button>
+        <button id="analytics-reject" type="button">${en?'Essential only':'Μόνο απαραίτητα'}</button>
+      </div>
+      <details class="analytics-consent-options">
+        <summary>${en?'Options':'Επιλογές'}</summary>
+        <p>${en?'Essential cookies support site functions. Optional cookies enable Google Analytics and our own tools to measure visits and referrals.':'Τα απαραίτητα cookies υποστηρίζουν τη λειτουργία του ιστότοπου. Τα προαιρετικά ενεργοποιούν το Google Analytics και τη δική μας μέτρηση επισκέψεων και παραπομπών.'}</p>
+        <a href="${en?'/en/privacy':'/privacy'}">${en?'Privacy policy':'Πολιτική απορρήτου'}</a>
+      </details>`;
     document.body.append(panel);panel.querySelector('#analytics-reject').onclick=()=>choose('denied');panel.querySelector('#analytics-accept').onclick=()=>choose('granted');
     const settings=document.createElement('button');settings.type='button';settings.className='analytics-settings';settings.textContent=en?'Cookie settings':'Ρυθμίσεις cookies';settings.onclick=open;document.body.append(settings);
     const box=document.querySelector('#profile-analytics');if(box){syncQuizCheckbox();box.addEventListener('change',()=>choose(box.checked?'granted':'denied'));}
