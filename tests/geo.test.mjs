@@ -87,10 +87,9 @@ test('organization identity and default-language alternates use confirmed public
   assert(greek);assert.equal(fallback,greek);
  }
  const story = await load('about.html');
- assert.deepEqual([...story.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/g)].map(([, heading]) => heading), [
-  'Να ξέρεις τι βάζεις στο δέρμα σου.<br/>Και γιατί.',
- ]);
- assert.doesNotMatch(story, /<h[2-6]\b/);
+ assert.doesNotMatch(story, /<h[1-6]\b|class="history-navigation"/);
+ assert(story.includes('<strong>οι σύγχρονες ρουτίνες skincare έχουν γίνει υπερβολικά πολύπλοκες.</strong><br/>'));
+ assert(story.includes('<strong>Να ξέρεις τι βάζεις στο δέρμα σου. Και γιατί.</strong>'));
  assert(!story.includes('μπώ'));
  for(const relative of ['en/about.html','philosophy.html','en/philosophy.html']){
   const html=await load(relative);assert.equal([...html.matchAll(/<h1\b/g)].length,1,relative);assert.match(html,/<h2[^>]*class="chapter-title"/);assert(!html.includes('μπώ'));

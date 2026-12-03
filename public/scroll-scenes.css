@@ -95,13 +95,6 @@
   min-height: 0;
   padding: 0;
 }
-.history-compact .scroll-chapter .chapter-content h1 {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  color: var(--text);
-  font-size: clamp(30px, 3.6vw, 52px);
-}
 .history-compact .scroll-chapter .chapter-body {
   width: 100%;
   max-width: 54ch;
@@ -159,21 +152,6 @@
   width: min(100%, 308.1px);
   height: auto;
   margin-top: clamp(40px, 6vw, 80px);
-}
-.history-compact .history-navigation {
-  position: static;
-  width: fit-content;
-  margin: 20px auto 0;
-  transform: none;
-  background: transparent;
-  border-color: transparent;
-}
-.history-compact .history-navigation a {
-  min-width: 44px;
-  min-height: 44px;
-}
-.history-compact .history-navigation a[aria-current="location"] {
-  box-shadow: inset 0 -1px currentColor;
 }
 @media (max-width: 760px) {
   .history-compact .chapter-frame {
