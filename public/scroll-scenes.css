@@ -91,12 +91,17 @@
   width: 48%;
 }
 .history-compact .scroll-chapter .chapter-image:not(.chapter-product-cutout) {
-  width: 52%;
-  object-fit: cover;
+  inset: 50% clamp(5%, 10vw, 14%) auto auto;
+  width: min(42%, clamp(219px, 38.25svh, 348px));
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  object-position: center;
+  translate: 0 -50%;
   clip-path: none;
 }
 .history-compact .scroll-chapter .chapter-veil {
-  background: linear-gradient(90deg, transparent 44%, rgba(0, 0, 0, .35) 48%, transparent 68%);
+  display: none;
 }
 
 @media (max-width: 760px) {
@@ -107,18 +112,17 @@
     position: relative;
     display: block;
     inset: auto;
-    height: clamp(180px, 34svh, 270px);
   }
   .history-compact .scroll-chapter .chapter-image:not(.chapter-product-cutout) {
-    width: 100%;
+    inset: auto;
+    width: min(72%, 208px);
+    margin-inline: auto;
+    translate: none;
   }
   .history-compact .scroll-chapter .chapter-image.chapter-product-cutout {
     width: 100%;
     height: clamp(120px, 22svh, 180px);
     object-position: center;
-  }
-  .history-compact .scroll-chapter .chapter-veil {
-    display: none;
   }
   .history-compact .scroll-chapter .chapter-content {
     min-height: 0;
