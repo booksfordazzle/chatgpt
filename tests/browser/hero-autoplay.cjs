@@ -18,8 +18,10 @@ async function seek(page,time){await page.locator('[data-film]').evaluate(async(
   const duration=await video.evaluate(v=>v.duration),fps=width<761?60:24,start=duration-200/fps,span=duration-.05-start;
   let s=await seek(page,Math.max(0,start-1.25)+span*.18+.15);assert(s.title>.98&&s.signup<.01,JSON.stringify(s));
   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:`${process.env.SCREENSHOT_DIR}/hero-autoplay-title-${width}-${lang?'en':'el'}.png`});
-  s=await seek(page,start+span*.58);assert(s.title<.02&&s.signup<.02,JSON.stringify(s));
-  s=await seek(page,start+span*.95);assert(s.title<.01&&s.signup>.99&&!s.inert,JSON.stringify(s));
+  s=await seek(page,start+span*.58);assert(s.title>.98&&s.signup<.02,JSON.stringify(s));
+  s=await seek(page,start+span*.95);assert(s.title>.98&&s.signup>.99&&!s.inert,JSON.stringify(s));
+  const titleBox=await page.locator('#hero-title').boundingBox(), formBox=await page.locator('.hero-signup').boundingBox();
+  assert(titleBox.y+titleBox.height<formBox.y,'Signup must sit below the title');
   await page.locator('.hero-signup [name=email]').fill('hero-test@example.invalid');
   await video.evaluate(async v=>{v.currentTime=v.duration-.1;v.playbackRate=3;await v.play()});await page.waitForFunction(()=>document.querySelector('[data-film]').currentTime<2);s=await state(page);assert(s.signup>.99&&!s.inert);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'hero-test@example.invalid');
   await page.locator('[data-hero-toggle]').click();assert.equal(await video.evaluate(v=>v.paused),true);await page.locator('[data-hero-toggle]').click();await page.waitForFunction(()=>!document.querySelector('[data-film]').paused);
@@ -32,7 +34,7 @@ async function seek(page,time){await page.locator('[data-film]').evaluate(async(
     await page.waitForFunction(()=>{const v=document.querySelector('[data-film]');return v.currentSrc.includes('hero-loop-desktop.')&&!v.paused});
   }
   await page.locator('.hero-signup [name=consent]').check();let payload;await page.route('**/api/waitlist',async r=>{payload=r.request().postDataJSON();await r.fulfill({status:503,contentType:'application/json',body:'{"ok":false}'})});await page.locator('.hero-signup button[type=submit]').click();await page.locator('.hero-signup .form-status.error').waitFor();assert.equal(payload.source,'primal-core-hero');assert.equal(payload.consent,true);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'hero-test@example.invalid');
-  assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);console.log('PASS autoplay, nonsticky layout, title-in/out, signup hold across loop, pause and mocked form:',width,lang||'el');await context.close();
+  assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);console.log('PASS autoplay, nonsticky layout, persistent title and signup hold across loop, pause and mocked form:',width,lang||'el');await context.close();
  }
  // Native autoplay remains authoritative if a competing play() rejects later.
  {
@@ -51,7 +53,7 @@ async function seek(page,time){await page.locator('[data-film]').evaluate(async(
   await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('[data-hero-toggle]').click();
   await page.waitForFunction(()=>{const s=document.querySelector('.hero-film'),v=s.querySelector('[data-film]');return !s.classList.contains('is-hero-static')&&!v.paused});
   if(preserveInput){assert((await state(page)).signup>.99);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'preserve@example.invalid')}
-  else{await page.waitForFunction(()=>Number(document.querySelector('.hero-film').style.getPropertyValue('--hero-signup-opacity'))>.99);assert((await state(page)).title<.01)}
+  else{await page.waitForFunction(()=>Number(document.querySelector('.hero-film').style.getPropertyValue('--hero-signup-opacity'))>.99);assert((await state(page)).title>.98)}
   console.log('PASS autoplay fallback recovery and dedicated play toggle; preserve input:',preserveInput);await context.close();
  }
  for(const scenario of['failed','blocked','reduced','no-js']){
@@ -59,7 +61,7 @@ async function seek(page,time){await page.locator('[data-film]').evaluate(async(
   if(scenario==='failed')await page.route(/\/hero-loop-mobile\.(mp4|webm)(\?|$)/,r=>r.abort());
   if(scenario==='blocked')await page.addInitScript(()=>{const autoplay=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'autoplay');Object.defineProperty(HTMLMediaElement.prototype,'autoplay',{get:autoplay.get,set(value){autoplay.set.call(this,this.hasAttribute('data-film')?false:value)}});const original=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){return this.hasAttribute('data-film')?Promise.reject(new DOMException('blocked','NotAllowedError')):original.call(this)}});
   await page.goto(base);
-  if(['failed','blocked'].includes(scenario)){await page.waitForFunction(()=>Number(document.querySelector('.hero-film').style.getPropertyValue('--hero-signup-opacity'))>.99);assert((await state(page)).title<.01);assert.equal((await state(page)).static,false)}
+  if(['failed','blocked'].includes(scenario)){await page.waitForFunction(()=>Number(document.querySelector('.hero-film').style.getPropertyValue('--hero-signup-opacity'))>.99);assert((await state(page)).title>.98);assert.equal((await state(page)).static,false)}
   else{await page.waitForFunction(()=>document.querySelector('.hero-film').classList.contains('is-hero-static'));assert(await page.locator('#hero-title').isVisible())}
   assert.equal(await page.locator('.hero-signup').evaluate(f=>f.inert),false);assert(await page.locator('.hero-signup [name=email]').isVisible());console.log('PASS readable poster/form fallback:',scenario);await context.close();
  }
