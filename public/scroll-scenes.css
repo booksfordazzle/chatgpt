@@ -50,3 +50,21 @@
 .scroll-chapter .chapter-footnote p{font-size:15px;line-height:1.75;margin:0 0 24px}
 .scroll-chapter .chapter-footnote .button{margin-top:0}
 @media(max-width:760px){.scroll-chapter .chapter-footnote{width:100%;max-width:36ch;margin-top:32px}.scroll-chapter .chapter-footnote p{font-size:14px}}
+
+/* The portrait-format tree and product cutout keep their full silhouettes. */
+.scroll-chapter .chapter-image.chapter-mastic-tree,
+.scroll-chapter .chapter-image.chapter-product-cutout {
+  object-fit: contain;
+  object-position: center;
+  clip-path: none;
+}
+.scroll-chapter .chapter-image.chapter-product-cutout {
+  width: 52%;
+  right: 4%;
+}
+@media (max-width: 760px) {
+  .scroll-chapter .chapter-image.chapter-product-cutout {
+    width: 92%;
+    object-position: center 18%;
+  }
+}
