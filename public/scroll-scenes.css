@@ -77,19 +77,15 @@
 .history-compact {
   --story-width: 1160px;
 }
-.history-compact .history-scene {
-  display: block;
-  min-height: 0;
-}
 .history-compact .chapter-frame {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 300px);
-  align-items: start;
-  column-gap: clamp(36px, 6vw, 88px);
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 30vw, 350px);
+  align-items: center;
+  column-gap: clamp(36px, 8vw, 120px);
   width: min(var(--story-width), calc(100% - var(--page-gutter) * 2));
   min-height: 0;
   margin-inline: auto;
-  padding-block: clamp(28px, 4vw, 56px);
+  padding-block: clamp(44px, 7vw, 92px);
   border-bottom: 1px solid rgba(241, 240, 233, .13);
 }
 .history-compact .scroll-chapter .chapter-content {
@@ -151,8 +147,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  align-self: center;
-  gap: clamp(36px, 5vw, 72px);
+  gap: clamp(56px, 8vw, 112px);
 }
 .history-compact .story-product-action .chapter-image.chapter-product-cutout {
   width: min(102%, 315px);
