@@ -77,15 +77,19 @@
 .history-compact {
   --story-width: 1160px;
 }
+.history-compact .history-scene {
+  display: block;
+  min-height: 0;
+}
 .history-compact .chapter-frame {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 30vw, 350px);
-  align-items: center;
-  column-gap: clamp(36px, 8vw, 120px);
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 26vw, 300px);
+  align-items: start;
+  column-gap: clamp(36px, 6vw, 88px);
   width: min(var(--story-width), calc(100% - var(--page-gutter) * 2));
   min-height: 0;
   margin-inline: auto;
-  padding-block: clamp(44px, 7vw, 92px);
+  padding-block: clamp(28px, 4vw, 56px);
   border-bottom: 1px solid rgba(241, 240, 233, .13);
 }
 .history-compact .scroll-chapter .chapter-content {
@@ -95,9 +99,19 @@
   min-height: 0;
   padding: 0;
 }
-.history-compact .scroll-chapter .chapter-content :is(h1, :where(.chapter-title)) {
+.history-compact .scroll-chapter .chapter-content h1 {
   width: 100%;
-  max-width: 19ch;
+  max-width: 22ch;
+  margin-block: 0 24px;
+  color: var(--text);
+  font-size: clamp(30px, 4vw, 55px);
+}
+.history-compact .story-final-principle {
+  max-width: 28ch;
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(23px, 3vw, 34px);
+  line-height: 1.2;
 }
 .history-compact .scroll-chapter .chapter-body {
   width: 100%;
@@ -108,9 +122,6 @@
   font-size: clamp(16px, 1.45vw, 19px);
   line-height: 1.7;
   margin-top: 0;
-}
-.history-compact .chapter-content :is(h1, .chapter-title) + .chapter-body {
-  margin-top: clamp(20px, 4vw, 40px);
 }
 .history-compact .chapter-conclusion .chapter-body {
   margin-bottom: clamp(20px, 4vw, 40px);
@@ -140,7 +151,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(56px, 8vw, 112px);
+  align-self: center;
+  gap: clamp(36px, 5vw, 72px);
 }
 .history-compact .story-product-action .chapter-image.chapter-product-cutout {
   width: min(102%, 315px);
@@ -156,7 +168,7 @@
 }
 .history-compact .story-signature {
   display: block;
-  width: min(100%, 205.4px);
+  width: min(100%, 308.1px);
   height: auto;
   margin-top: clamp(40px, 6vw, 80px);
 }

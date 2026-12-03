@@ -86,7 +86,15 @@ test('organization identity and default-language alternates use confirmed public
   const fallback=html.match(/<link\b(?=[^>]*hreflang="x-default")(?=[^>]*href="([^"]+)")[^>]*>/)?.[1];
   assert(greek);assert.equal(fallback,greek);
  }
- for(const relative of ['about.html','en/about.html','philosophy.html','en/philosophy.html']){
+ const story = await load('about.html');
+ assert.deepEqual([...story.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/g)].map(([, heading]) => heading), [
+  'οι σύγχρονες ρουτίνες skincare έχουν γίνει υπερβολικά πολύπλοκες.',
+  'Και κάποια στιγμή αποφάσισα να μην μείνω στη θεωρία.',
+  'Και κάπως έτσι γεννήθηκε η ιδέα.',
+ ]);
+ assert.doesNotMatch(story, /<h[2-6]\b/);
+ assert(!story.includes('μπώ'));
+ for(const relative of ['en/about.html','philosophy.html','en/philosophy.html']){
   const html=await load(relative);assert.equal([...html.matchAll(/<h1\b/g)].length,1,relative);assert.match(html,/<h2[^>]*class="chapter-title"/);assert(!html.includes('μπώ'));
  }
 });
