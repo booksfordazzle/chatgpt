@@ -27,7 +27,7 @@
     chapters.forEach(chapter => {
       chapter.classList.remove('is-scroll-chapter');
       chapter.style.removeProperty('--chapter-progress');
-      if (reduced.matches) return;
+      if (reduced.matches || chapter.closest('.history-compact')) return;
       const content = chapter.querySelector('.chapter-content');
       const naturalHeight = content.getBoundingClientRect().height;
       const available = innerHeight - header;
