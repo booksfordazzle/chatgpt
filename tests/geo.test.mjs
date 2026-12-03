@@ -89,7 +89,8 @@ test('organization identity and default-language alternates use confirmed public
  const story = await load('about.html');
  assert.deepEqual([...story.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/g)].map(([, heading]) => heading), [
   'οι σύγχρονες ρουτίνες skincare έχουν γίνει υπερβολικά πολύπλοκες.',
-  'Και κάποια στιγμή αποφάσισα να μην μείνω στη θεωρία.',
+  'Ψάχνοντας, έπεσα πάνω στον Ιπποκράτη και στο βοείο στέαρ.',
+  'Έμαθα για τον Διοσκουρίδη, που μιλούσε για τη μαστίχα Χίου και τις ιδιότητές της.',
   'Και κάπως έτσι γεννήθηκε η ιδέα.',
  ]);
  assert.doesNotMatch(story, /<h[2-6]\b/);
