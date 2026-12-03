@@ -35,7 +35,17 @@
   function boot(){
     if(!allowed())clearCookies();const en=document.documentElement.lang.startsWith('en');
     const panel=document.createElement('section');panel.id='analytics-consent';panel.setAttribute('aria-labelledby','analytics-consent-title');panel.setAttribute('role','region');panel.hidden=choice!==null;
-    panel.innerHTML=`<div><h2 id="analytics-consent-title">${en?'Cookies and analytics':'Cookies και στατιστικά'}</h2><p>${en?'Optional cookies help us improve the site. We use Google Analytics and our own tools to measure visits, site use, and results from ads and creator links. You can change your choice anytime in Cookie settings.':'Τα προαιρετικά cookies μάς βοηθούν να βελτιώσουμε τον ιστότοπο. Με το Google Analytics και δικά μας εργαλεία μετράμε επισκέψεις, χρήση του ιστότοπου και αποτελέσματα από διαφημίσεις και συνδέσμους δημιουργών. Αλλάζεις επιλογή όποτε θέλεις από τις Ρυθμίσεις cookies.'}</p><a href="${en?'/en/privacy':'/privacy'}">${en?'Privacy policy':'Πολιτική απορρήτου'}</a></div><div class="analytics-consent-actions"><button id="analytics-reject" type="button">${en?'Essential only':'Μόνο απαραίτητα'}</button><button id="analytics-accept" type="button">${en?'Accept optional cookies':'Αποδοχή προαιρετικών'}</button></div>`;
+    panel.innerHTML=`
+      <p id="analytics-consent-title">${en?'This website uses optional cookies to measure visits and referrals.':'Αυτή η ιστοσελίδα χρησιμοποιεί προαιρετικά cookies για στατιστικά επισκέψεων και παραπομπών.'}</p>
+      <div class="analytics-consent-actions">
+        <button id="analytics-accept" type="button">${en?'Accept':'Αποδοχή'}</button>
+        <button id="analytics-reject" type="button">${en?'Essential only':'Μόνο απαραίτητα'}</button>
+      </div>
+      <details class="analytics-consent-options">
+        <summary>${en?'Options':'Επιλογές'}</summary>
+        <p>${en?'Essential cookies support site functions. Optional cookies enable Google Analytics and our own tools to measure visits and referrals.':'Τα απαραίτητα cookies υποστηρίζουν τη λειτουργία του ιστότοπου. Τα προαιρετικά ενεργοποιούν το Google Analytics και τη δική μας μέτρηση επισκέψεων και παραπομπών.'}</p>
+        <a href="${en?'/en/privacy':'/privacy'}">${en?'Privacy policy':'Πολιτική απορρήτου'}</a>
+      </details>`;
     document.body.append(panel);panel.querySelector('#analytics-reject').onclick=()=>choose('denied');panel.querySelector('#analytics-accept').onclick=()=>choose('granted');
     const settings=document.createElement('button');settings.type='button';settings.className='analytics-settings';settings.textContent=en?'Cookie settings':'Ρυθμίσεις cookies';settings.onclick=open;document.body.append(settings);
     const box=document.querySelector('#profile-analytics');if(box){syncQuizCheckbox();box.addEventListener('change',()=>choose(box.checked?'granted':'denied'));}
