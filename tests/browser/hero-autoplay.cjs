@@ -53,7 +53,7 @@ async function state(page){
   await page.goto(base);assert.equal((await state(page)).signup,1);
   assert.equal(await page.locator('[data-film]').evaluate(v=>getComputedStyle(v).opacity),'1','The poster-backed video must be visible before playback');
   if(preserveInput){await page.locator('.hero-signup [name=email]').fill('preserve@example.invalid')}
-  await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('#hero-title').click();
+  await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('.hero-signup [name=email]').click();
   await page.waitForFunction(()=>!document.querySelector('[data-film]').paused);
   if(preserveInput){assert((await state(page)).signup>.99);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'preserve@example.invalid')}
   else{assert.equal((await state(page)).title,1)}
