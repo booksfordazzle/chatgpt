@@ -1,0 +1,40 @@
+/* Two content-height screens: decorative product motion never pins the visitor. */
+.tin-clip-definitions{position:absolute;pointer-events:none}
+.philosophy-page[data-natural-scroll] .philosophy-effect-scene {
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ min-height:calc(100svh - var(--header));overflow:hidden;
+ padding:clamp(72px,8vw,112px) var(--page-gutter);
+}
+.philosophy-page .philosophy-effect-scene + .philosophy-effect-scene {margin-top:0}
+.philosophy-page .effect-field {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.philosophy-page .effect-copy {width:100%;max-width:44ch;text-align:center}
+.philosophy-page .effect-copy h2 {max-width:19ch;margin:0 auto;font-size:clamp(30px,4.2vw,56px);line-height:1.12;text-wrap:balance}
+.philosophy-page .effect-copy p {max-width:40ch;margin:var(--heading-content-gap) auto 0;font-size:clamp(17px,1.55vw,21px);line-height:1.75;color:var(--scene-muted)}
+.philosophy-page .effect-copy h3 {margin:0 0 32px;font-size:clamp(18px,1.7vw,24px);font-weight:500;line-height:1.5}
+.philosophy-page .effect-sprite {
+ position:absolute;left:var(--sprite-x);top:var(--sprite-y);height:auto;
+ width:clamp(80px,11vw,170px);border-radius:0;
+ opacity:calc(.15 + var(--effect-presence,.5)*.24);
+ transform:translate(-50%,-50%) translate3d(calc(var(--sprite-drift)*var(--effect-shift,0px)),0,0) rotate(var(--sprite-turn)) scale(var(--sprite-scale));
+}
+.philosophy-page .tin-sprite {width:clamp(150px,23vw,340px);clip-path:url(#primal-tin-outline);opacity:calc(.35 + var(--effect-presence,.5)*.4)}
+@media(max-width:900px) {
+ .philosophy-page .effect-copy {max-width:34ch}
+ .philosophy-page .effect-copy h2 {font-size:clamp(28px,6.4vw,44px)}
+ .philosophy-page .effect-copy p {max-width:30ch}
+ .philosophy-page .effect-sprite:nth-child(n+5) {display:none}
+ .philosophy-page .effect-sprite {width:clamp(70px,17vw,120px)}
+ .philosophy-page .tin-sprite {width:clamp(150px,36vw,230px)}
+ .philosophy-page .effect-sprite:nth-child(1),.philosophy-page .effect-sprite:nth-child(2) {top:13%}
+ .philosophy-page .effect-sprite:nth-child(3),.philosophy-page .effect-sprite:nth-child(4) {top:87%}
+ .philosophy-page .scene-navigation {gap:0;padding:6px;max-width:calc(100% - 24px)}
+ .philosophy-page .scene-navigation a {justify-content:center;min-width:44px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .philosophy-page .effect-sprite {transform:translate(-50%,-50%) rotate(var(--sprite-turn)) scale(var(--sprite-scale))}
+}
+/* Keep the tin lettering in view and leave the middle free for the statement. */
+.philosophy-page .tin-screen .effect-copy {max-width:760px}
+.philosophy-page .tin-screen .effect-sprite:nth-child(odd) {left:15%}
+.philosophy-page .tin-screen .effect-sprite:nth-child(even) {left:85%}
+@media(max-width:900px){.philosophy-page .tin-screen .effect-copy{max-width:34ch}}

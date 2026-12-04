@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');const{chromium}=require('/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const browser=await chromium.launch({args:['--no-sandbox']});try{
+ for(const language of['','en/'])for(const [width,height]of[[320,700],[390,844],[768,900],[1440,900],[2560,1080],[900,500]]){
+  const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://localhost:8097/'+language+'philosophy.html');await page.locator('#analytics-reject').click();
+  assert.equal(await page.locator('[data-product-effect]').count(),2);assert.equal(await page.locator('.scene-navigation a').count(),4);assert.equal(await page.locator('.is-scroll-chapter,.has-story-motion').count(),0);
+  assert.equal(await page.locator('#complexity .tin-sprite,#essentials .bottle-sprite').count(),0);assert.equal(await page.locator('#complexity h3,#essentials p').count(),0);
+  for(const id of['complexity','essentials']){
+   const section=page.locator('#'+id);await section.scrollIntoViewIfNeeded();const box=await section.boundingBox(),header=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header')));
+   const natural=await section.evaluate(n=>{const s=getComputedStyle(n);return n.querySelector('.effect-copy').getBoundingClientRect().height+parseFloat(s.paddingTop)+parseFloat(s.paddingBottom);});assert(Math.abs(box.height-Math.max(height-header,natural))<2,'One viewport, or natural text height on a short screen; never an animation runway');
+   const copy=await section.locator('.effect-copy').boundingBox();assert(copy.x>=0&&copy.x+copy.width<=width);assert(copy.y>=box.y&&copy.y+copy.height<=box.y+box.height);
+   for(const img of await section.locator('img').all())await img.evaluate(n=>{n.loading='eager';return n.decode();});
+   const before=await section.evaluate(n=>n.style.getPropertyValue('--effect-shift'));await page.evaluate(()=>scrollBy(0,100));await page.waitForTimeout(100);assert.notEqual(await section.evaluate(n=>n.style.getPropertyValue('--effect-shift')),before,'Visible sprites respond to scrolling');
+  }
+  await page.waitForTimeout(100);await page.evaluate(()=>{window.effectMutations=0;window.effectObserver=new MutationObserver(r=>window.effectMutations+=r.length);document.querySelectorAll('[data-product-effect]').forEach(n=>effectObserver.observe(n,{attributes:true,attributeFilter:['style']}));});await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>effectMutations),0,'No animation loop while idle');
+  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>matchMedia('(prefers-reduced-motion: reduce)').matches&&[...document.querySelectorAll('[data-product-effect]')].every(n=>!n.style.getPropertyValue('--effect-shift')));assert.equal(await page.locator('#complexity').evaluate(n=>n.style.getPropertyValue('--effect-shift')),'');assert.equal(await page.locator('#essentials').evaluate(n=>n.style.getPropertyValue('--effect-shift')),'');
+  await page.locator('.scene-navigation a[href="#essentials"]').click();await page.waitForURL(/#essentials$/);assert(await page.locator('#essentials-title').isVisible());assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
+  if(process.env.PHILOSOPHY_EFFECT_CAPTURE==='1'&&!language&&[390,1440].includes(width)){for(const id of['complexity','essentials']){await page.locator('#'+id).scrollIntoViewIfNeeded();await page.locator('#'+id).screenshot({path:`/tmp/philosophy-effects-final-${id}-${width}.png`});}}
+  await page.close();console.log('PASS isolated bottle/tin screens, bounded scroll, passive motion, idle, reduced motion and anchors',language||'el',width,height);
+ }
+ const p=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});await p.goto('http://localhost:8097/philosophy.html');assert(await p.locator('#essentials-title').isVisible());assert.equal(await p.locator('[data-product-effect]').count(),2);await p.close();console.log('PASS static no-JavaScript screens');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
