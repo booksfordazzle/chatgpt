@@ -176,7 +176,7 @@
   }
 }
 
-.story-alternating .scroll-chapter .chapter-image {
+.story-alternating .scroll-chapter:not(#history-opening) .chapter-image {
   filter: brightness(1.3);
 }
 .story-alternating #history-label .chapter-image {
@@ -199,3 +199,5 @@
 .history-compact .chapter-body h2 {
   margin: 0 0 var(--heading-content-gap, 40px);
 }
+
+.history-route #history-opening img[src$="story-marios-bw.webp"]{filter:none;opacity:1}

@@ -59,9 +59,14 @@ export function createAdminHandler(options={}){const loginLimit=createSubmission
   if(req.method==='GET'){
    const from=u.searchParams.get('from')||new Date(Date.now()-29*86400000).toISOString().slice(0,10),to=u.searchParams.get('to')||new Date().toISOString().slice(0,10),campaign=u.searchParams.get('campaign')||null,model=u.searchParams.get('model')||'last';
    if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||!Number.isFinite(Date.parse(from))||!Number.isFinite(Date.parse(to))||Date.parse(to)<Date.parse(from)||Date.parse(to)-Date.parse(from)>366*86400000||campaign&&!slugPattern.test(campaign)||!['first','last'].includes(model))return reply(res,400,{ok:false});
-   const [creators,links,metrics]=await Promise.all([db.listAll('creators',token),db.listAll('creator_links',token),db.rpc('creator_performance',{p_from:from+'T00:00:00Z',p_to:new Date(Date.parse(to)+86400000).toISOString(),p_campaign:campaign,p_model:model})]);
+   const report={p_from:from+'T00:00:00Z',p_to:new Date(Date.parse(to)+86400000).toISOString(),p_campaign:campaign,p_model:model};
+   const [creators,links,metrics,landingSeries]=await Promise.all([
+    db.listAll('creators',token),db.listAll('creator_links',token),
+    db.rpc('creator_performance',report),
+    db.rpc('creator_landing_series',report).catch(()=>null)
+   ]);
    const visible=creators.filter(creator=>!creator.deleted_at),ids=new Set(visible.map(creator=>creator.id));
-   return reply(res,200,{ok:true,role,creators:visible,links:links.filter(link=>ids.has(link.creator_id)),metrics,destinations,platforms,statuses});
+   return reply(res,200,{ok:true,role,creators:visible,links:links.filter(link=>ids.has(link.creator_id)),metrics,landingSeries,destinations,platforms,statuses});
   }
   if(!['owner','manager'].includes(role))return reply(res,403,{ok:false});
   const d=req.creatorBody||await body(req,16384);

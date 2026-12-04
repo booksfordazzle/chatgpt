@@ -7,7 +7,11 @@
  const statusLabel=value=>statusLabels[value]||value;
  const canWrite=()=>data&&data.role!=='viewer';
  const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;};
- const say=text=>$('#status').textContent=text;
+ function say(text){
+  const status=$('#status');
+  status.textContent=text;
+  status.classList.toggle('routine-status',['Φόρτωση…','Τα στοιχεία ενημερώθηκαν.'].includes(text));
+ }
  async function api(method='GET',payload){const query=new URLSearchParams(new FormData($('#filters')));const r=await fetch('/api/creator-admin'+(method==='GET'?'?'+query:''),{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});const result=await r.json();if(!r.ok||!result.ok){if(r.status===401){$('#login-panel').hidden=false;$('#dashboard').hidden=true;$('#logout').hidden=true;$('#new-creator').hidden=true;}throw Error(r.status===429?'Πολλές προσπάθειες. Περίμενε '+Math.max(1,Math.ceil(Number(r.headers.get('Retry-After')||600)/60))+' λεπτά πριν δοκιμάσεις ξανά.':r.status===403?'Απαιτούνται δικαιώματα διαχειριστή.':r.status===400?'Έλεγξε τα στοιχεία της φόρμας.':r.status===401?(payload?.action==='finish_reset'?'Ο κωδικός επαναφοράς είναι λάθος ή έχει λήξει. Ζήτησε νέο κωδικό.':payload?.action==='login'?'Το email ή ο κωδικός δεν έγινε δεκτός. Επίλεξε «Ξέχασες τον κωδικό;» αν χρειάζεται.':'Συνδέσου για να συνεχίσεις.'):'Το αίτημα δεν επιβεβαιώθηκε. Έλεγξε τη σύνδεση της υπηρεσίας ή δοκίμασε αργότερα.');}return result;}
  const metrics=creator=>metricTotals.get(creator.id)||Object.fromEntries(fields.map(k=>[k,0]));
  function rows(){return data.creators.map(c=>({...c,...metrics(c)})).sort((a,b)=>typeof a[sort.key]==='number'?(a[sort.key]-b[sort.key])*sort.direction:String(a[sort.key]||'').localeCompare(String(b[sort.key]||''),'el')*sort.direction);}
@@ -47,10 +51,10 @@
    section.append(node('h3',category+' · '+group.length));
    for(const creator of group){
     const row=button('',()=>openDetail(creator.code));
-    row.className='directory-person';
-    const avatar=node('span',creator.name.trim().charAt(0).toLocaleUpperCase('el'),'directory-avatar');
+    row.className='directory-person row';
+    const avatar=node('span',creator.name.trim().charAt(0).toLocaleUpperCase('el'),'av');
     avatar.setAttribute('aria-hidden','true');
-    const identity=node('span'),badge=node('span',statusLabel(creator.status),'status-chip');
+    const identity=node('span',undefined,'grow'),badge=node('span',statusLabel(creator.status),'badge');
     badge.dataset.state=creator.status;
     identity.append(node('strong',creator.name),node('small',[creator.code,creator.instagram,creator.city].filter(Boolean).join(' · ')));
     row.append(avatar,identity,badge);
@@ -72,31 +76,109 @@
   }
   if(!target.children.length)target.append(node('li','Δεν εντοπίστηκαν κλικ χωρίς καταγεγραμμένες επισκέψεις για αυτή την περίοδο.'));
  }
+ const count=value=>Number(value).toLocaleString('el-GR');
+ const dayLabel=value=>new Intl.DateTimeFormat('el-GR',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));
+ function svg(tag,attributes={},text){
+  const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
+  if(text!==undefined)element.textContent=text;
+  return element;
+ }
+ function avatar(creator){
+  const item=node('span',creator.name.trim().charAt(0).toLocaleUpperCase('el'),'av');
+  item.setAttribute('aria-hidden','true');
+  return item;
+ }
+ function drawCampaignCreators(){
+  const target=$('#crl');
+  const search=$('#campaign-search').value.trim().toLocaleLowerCase('el'),status=$('#campaign-status').value;
+  target.replaceChildren();
+  for(const creator of rows()){
+   if(status&&creator.status!==status)continue;
+   if(![creator.name,creator.code,creator.instagram].some(x=>String(x||'').toLocaleLowerCase('el').includes(search)))continue;
+   if(!status&&!search&&creator.status!=='active'&&!fields.some(field=>creator[field]>0))continue;
+   const item=button('',()=>openDetail(creator.code));
+   item.className='row cl creator-report-row';
+   const identity=node('span',undefined,'grow'),values=node('span',undefined,'kv'),badge=node('span',statusLabel(creator.status),'badge');
+   badge.dataset.state=creator.status;
+   identity.append(node('span',creator.name,'name'),node('span',creator.code+(creator.landings?' · '+rate(creator.leads,creator.landings):''),'meta'));
+   for(const [key,label] of [['landings','επισκέψεις'],['leads','email']]){
+    const cell=node('div');
+    cell.append(node('b',count(creator[key])),node('span',label));
+    values.append(cell);
+   }
+   item.append(avatar(creator),identity,values,badge);
+   target.append(item);
+  }
+  if(!target.children.length)target.append(node('p','Δεν βρέθηκαν δημιουργοί με αυτά τα φίλτρα.','hint'));
+ }
+ function drawTrend(){
+  const target=$('#cl');
+  target.replaceChildren();
+  if(!Array.isArray(data.landingSeries)){
+   target.append(node('p','Η σειρά επισκέψεων δεν είναι διαθέσιμη για αυτή την περίοδο.','hint'));
+   return;
+  }
+  const {from,to}=appliedFilters,dayMs=86400000;
+  const start=Date.parse(from),end=Date.parse(to);
+  const byDay=new Map(data.landingSeries.map(row=>[row.day,Number(row.landings)]));
+  const days=Array.from({length:Math.round((end-start)/dayMs)+1},(_,i)=>new Date(start+i*dayMs).toISOString().slice(0,10));
+  const values=days.map(day=>byDay.get(day)||0),peak=Math.max(2,...values);
+  const plot=svg('svg',{viewBox:'0 0 400 170',role:'img','aria-label':'Καταγεγραμμένες επισκέψεις ανά ημέρα, '+dayLabel(from)+' έως '+dayLabel(to)});
+  const x=i=>30+362*i/Math.max(values.length-1,1),y=value=>146-136*value/peak;
+  for(const value of [0,Math.round(peak/2),peak]){
+   plot.append(svg('line',{x1:30,x2:392,y1:y(value),y2:y(value),stroke:'var(--line)'}),svg('text',{x:25,y:y(value)+4,'text-anchor':'end',class:'ax'},count(value)));
+  }
+  const points=values.map((value,i)=>x(i).toFixed(1)+','+y(value).toFixed(1)).join(' ');
+  plot.append(svg('polygon',{points:'30,146 '+points+' '+x(values.length-1)+',146',fill:'var(--acc)',opacity:.12}),
+   svg('polyline',{points,fill:'none',stroke:'var(--acc)','stroke-width':2.5,'stroke-linecap':'round','stroke-linejoin':'round'}),
+   svg('text',{x:30,y:164,class:'ax'},dayLabel(from)),svg('text',{x:392,y:164,class:'ax','text-anchor':'end'},dayLabel(to)));
+  if(values.length===1)plot.append(svg('circle',{cx:x(0),cy:y(values[0]),r:3,fill:'var(--acc)'}));
+  target.append(plot);
+ }
  function drawReports(sums){
-  const activity=$('#activity-chart');activity.replaceChildren();const steps=['landings','quiz_starts','quiz_completions','leads','signups'];const max=Math.max(1,...steps.map(k=>sums[k]));
-  for(const key of steps){const row=node('div',undefined,'chart-row'),head=node('div',undefined,'chart-label'),track=node('div',undefined,'chart-track'),bar=node('div',undefined,'chart-bar');head.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));bar.style.width=(100*sums[key]/max)+'%';track.setAttribute('aria-hidden','true');track.append(bar);row.append(head,track);activity.append(row);}
-  if(!steps.some(k=>sums[k]>0))activity.append(node('p','Οι πρώτες καταγεγραμμένες ενέργειες θα εμφανιστούν εδώ.','empty-caption'));
-  const quiz=$('#quiz-completion');
-  quiz.replaceChildren();
-  if(sums.quiz_starts){
-   const meter=node('meter');
-   meter.max=sums.quiz_starts;
-   meter.value=Math.min(sums.quiz_completions,sums.quiz_starts);
-   meter.setAttribute('aria-label','Ποσοστό ολοκλήρωσης τεστ');
-   quiz.append(node('p',sums.quiz_completions+' από '+sums.quiz_starts+' · '+rate(sums.quiz_completions,sums.quiz_starts)),meter);
-  }else quiz.append(node('p','Καμία έναρξη τεστ στην επιλεγμένη περίοδο.','note'));
-  const key=$('#ranking-metric').value,ranking=$('#ranking-chart');ranking.replaceChildren();const score=creator=>key==='conversion'?(creator.landings?creator.leads/creator.landings:0):creator[key];const ranked=rows().sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'el')).slice(0,5),ceiling=Math.max(...ranked.map(score),0);
-  if(!ranked.length||!ceiling){ranking.append(node('p','Δεν υπάρχουν ακόμη αποτελέσματα για αυτή τη μέτρηση.','chart-empty'));return;}
-  for(const creator of ranked){const item=button('',()=>openDetail(creator.code));item.className='ranking-row';const head=node('span',undefined,'chart-label'),name=node('span',undefined,'ranking-name'),track=node('span',undefined,'chart-track'),bar=node('span',undefined,'chart-bar');name.append(node('span',creator.name),node('small',creator.code));head.append(name,node('strong',key==='conversion'?rate(creator.leads,creator.landings):score(creator).toLocaleString('el-GR')));bar.style.width=(100*score(creator)/ceiling)+'%';track.setAttribute('aria-hidden','true');track.append(bar);item.append(head,track);ranking.append(item);}
+  const steps=['landings','quiz_starts','quiz_completions','leads','signups'];
+  document.querySelectorAll('#campaign-view .step').forEach((step,i)=>{
+   step.querySelector('.n').textContent=count(sums[steps[i]]);
+   const percent=sums.landings?Math.min(100,100*sums[steps[i]]/sums.landings):0;
+   step.querySelector('.bar').style.background='linear-gradient(90deg,var(--acc) '+percent+'%,var(--line) '+percent+'%)';
+  });
+  const quiz=$('#quiz-completion'),ratio=sums.quiz_starts?sums.quiz_completions/sums.quiz_starts:0,circumference=2*Math.PI*54;
+  const donut=node('div',undefined,'dn'),ring=svg('svg',{viewBox:'0 0 140 140',width:130,height:130,'aria-hidden':'true'});
+  ring.append(svg('circle',{cx:70,cy:70,r:54,fill:'none',stroke:'var(--line)','stroke-width':16}),
+   svg('circle',{cx:70,cy:70,r:54,fill:'none',stroke:'var(--acc)','stroke-width':16,transform:'rotate(-90 70 70)','stroke-linecap':'round','stroke-dasharray':(circumference*Math.min(1,ratio))+' '+circumference}),
+   svg('text',{x:70,y:78,'text-anchor':'middle',fill:'var(--ink)','font-size':26,'font-weight':700},sums.quiz_starts?Math.round(ratio*100)+'%':'—'));
+  const detail=node('div',undefined,'big');
+  detail.append(node('b',count(sums.quiz_completions)+' από '+count(sums.quiz_starts)),document.createTextNode('ολοκλήρωσαν το τεστ που ξεκίνησαν'));
+  donut.append(ring,detail);quiz.replaceChildren(donut);
+  const key=$('#ranking-metric').value,ranking=$('#ranking-chart');
+  const score=creator=>key==='conversion'?(creator.landings?creator.leads/creator.landings:0):creator[key];
+  const ranked=rows().filter(creator=>score(creator)>0).sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'el')).slice(0,5);
+  ranking.replaceChildren();
+  if(!ranked.length)ranking.append(node('p','Δεν υπάρχουν ακόμη αποτελέσματα για αυτή τη μέτρηση.','hint'));
+  ranked.forEach((creator,i)=>{
+   const item=button('',()=>openDetail(creator.code));item.className='tp';
+   const name=node('span',undefined,'grow'),track=node('span',undefined,'tr'),bar=node('i');
+   track.style.display='block';bar.style.width=100*score(creator)/score(ranked[0])+'%';
+   track.append(bar);
+   name.append(node('span',creator.name,'nm2'),track);
+   item.append(node('span',String(i+1),'rk'),avatar(creator),name,node('b',key==='conversion'?rate(creator.leads,creator.landings):count(score(creator))));
+   ranking.append(item);
+  });
+  drawTrend();
+  drawCampaignCreators();
  }
  function render(){
   metricTotals=new Map();for(const row of data.metrics){if(!metricTotals.has(row.creator_id))metricTotals.set(row.creator_id,Object.fromEntries(fields.map(k=>[k,0])));for(const k of fields)metricTotals.get(row.creator_id)[k]+=Number(row[k]||0);}
   $('#dashboard').hidden=false;$('#login-panel').hidden=true;$('#logout').hidden=false;$('#new-creator').hidden=!canWrite();
-  const totals=$('#totals');totals.replaceChildren();const sums=Object.fromEntries(fields.map(k=>[k,data.metrics.reduce((n,r)=>n+Number(r[k]||0),0)]));
+  const totals=$('#totals');const sums=Object.fromEntries(fields.map(k=>[k,data.metrics.reduce((n,r)=>n+Number(r[k]||0),0)]));
   $('#creator-count').textContent='Ενεργοί: '+data.creators.filter(c=>c.status==='active').length+' · Σύνολο: '+data.creators.length;
   const date=value=>new Intl.DateTimeFormat('el-GR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));$('#report-period').textContent=date(appliedFilters.from)+' – '+date(appliedFilters.to)+' · UTC';
-  for(const key of ['landings','quiz_completions','leads','signups']){const n=node('div',undefined,'metric');n.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));if(key==='leads')n.append(node('small',sums.landings?rate(sums.leads,sums.landings)+' των επισκέψεων':'Χωρίς καταγεγραμμένες επισκέψεις'));if(key==='quiz_completions')n.append(node('small',sums.quiz_starts?rate(sums.quiz_completions,sums.quiz_starts)+' των ενάρξεων':'Χωρίς ενάρξεις τεστ'));totals.append(n);}
-  const secondary=$('#secondary-totals');secondary.replaceChildren();for(const key of ['redirects','previews','quiz_starts','surveys']){const n=node('div');n.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));secondary.append(n);}drawReports(sums);drawSignals();renderDirectory();
+  const keys=['landings','quiz_completions','leads','signups'];
+  totals.querySelectorAll('.kc').forEach((cell,index)=>{cell.querySelector('b').textContent=count(sums[keys[index]]);});
+  $('#s1').textContent=sums.quiz_starts?rate(sums.quiz_completions,sums.quiz_starts)+' των ενάρξεων':'Χωρίς ενάρξεις τεστ';
+  $('#s2').textContent=sums.landings?rate(sums.leads,sums.landings)+' των επισκέψεων':'Χωρίς καταγεγραμμένες επισκέψεις';
+  drawReports(sums);drawSignals();renderDirectory();
   const headings=$('#columns');headings.replaceChildren();const tr=node('tr');for(const[k,label]of [['name','Δημιουργός'],['status','Κατάσταση'],...fields.map(k=>[k,labels[k]]),['lead_rate','Επαφές / επισκέψεις'],['quiz_rate','Ολοκληρώσεις / ενάρξεις τεστ']]){const th=node('th');th.scope='col';if(k.endsWith('_rate'))th.textContent=label;else {const control=button(label,()=>{sort=sort.key===k?{key:k,direction:-sort.direction}:{key:k,direction:1};render();});if(sort.key===k){th.setAttribute('aria-sort',sort.direction===1?'ascending':'descending');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 16 16');svg.setAttribute('width','14');svg.setAttribute('height','14');svg.setAttribute('aria-hidden','true');svg.classList.add('sort-arrow');if(sort.direction===-1)svg.classList.add('descending');path.setAttribute('d','M4 10l4-4 4 4');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2');svg.append(path);control.append(svg);}th.append(control);}tr.append(th);}headings.append(tr);
   const body=$('#rows');body.replaceChildren();for(const creator of rows()){const row=node('tr'),name=node('td');name.append(button(creator.code+' · '+creator.name,()=>openDetail(creator.code)));const state=node('td'),badge=node('span',statusLabel(creator.status),'status-chip');badge.dataset.state=creator.status;state.append(badge);row.append(name,state);for(const k of fields)row.append(node('td',creator[k]));row.append(node('td',rate(creator.leads,creator.landings)),node('td',rate(creator.quiz_completions,creator.quiz_starts)));body.append(row);}
   if(!data.creators.length){const row=node('tr'),td=node('td','Δεν υπάρχουν ακόμη δημιουργοί. Πρόσθεσε τον πρώτο για να δημιουργηθεί ο προσωπικός του σύνδεσμος.');td.colSpan=12;row.append(td);body.append(row);}
@@ -146,6 +228,21 @@
  $('#recovery-finish').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.elements.password.value!==f.elements.confirmation.value){say('Οι νέοι κωδικοί δεν ταιριάζουν.');return;}const button=e.submitter;button.disabled=true;try{await api('POST',{action:'finish_reset',email:f.elements.email.value,code:f.elements.code.value,password:f.elements.password.value});f.reset();f.hidden=true;$('#recovery-panel').hidden=true;$('#login').reset();say('Ο κωδικός ενημερώθηκε. Συνδέσου με τον νέο σου κωδικό.');$('#login').elements.email.focus();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#login').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await api('POST',{action:'login',email:e.target.elements.email.value.trim(),password:e.target.elements.password.value,remember:e.target.elements.remember.checked});e.target.reset();await load();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#logout').onclick=async()=>{try{await api('POST',{action:'logout'});}catch{}data=null;selected=null;$('#dashboard').hidden=true;$('#login-panel').hidden=false;$('#logout').hidden=true;$('#new-creator').hidden=true;say('Αποσυνδέθηκες.');};
+ $('#dashboard-help').onclick=()=>$('#dashboard-help-dialog').showModal();
+ $('#campaign-search').oninput=drawCampaignCreators;
+ $('#campaign-status').onchange=drawCampaignCreators;
+ document.addEventListener('click',event=>{
+  const control=event.target.closest('#campaign-view .i'),tip=$('#tip');
+  if(!control||(!tip.hidden&&tip.dataset.anchor===control.dataset.t)){
+   tip.hidden=true;tip.style.display='none';return;
+  }
+  tip.dataset.anchor=control.dataset.t;
+  tip.textContent=control.dataset.t;
+  tip.hidden=false;tip.style.display='block';
+  const position=control.getBoundingClientRect();
+  tip.style.left=Math.max(8,Math.min(position.left-20,innerWidth-tip.offsetWidth-8))+'px';
+  tip.style.top=Math.max(8,Math.min(position.bottom+8,innerHeight-tip.offsetHeight-8))+'px';
+ });
  $('#directory-tab').onclick=()=>selectView(false);
  $('#campaign-tab').onclick=()=>selectView(true);
  $('#creator-search').oninput=renderDirectory;
