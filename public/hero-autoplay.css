@@ -17,3 +17,9 @@ html .hero-autoplay.is-hero-static .hero-sticky{height:auto;min-height:calc(var(
 .hero-autoplay #hero-waitlist-title,.hero-autoplay.is-hero-static #hero-title{position:relative}
 
 .hero-autoplay .hero-video,.hero-autoplay .hero-shade,.hero-autoplay #hero-title,.hero-autoplay .hero-signup{animation:none;transition:none}
+
+@media(max-width:760px){
+  .hero-autoplay.is-hero-static #hero-title{inset-block-start:-30px}
+  /* Align with the consent text after the checkbox, gap, and label padding. */
+  .hero-autoplay .hero-signup #hero-waitlist-title{padding-inline-start:calc(20px + 12px + 8px);text-align:start}
+}
