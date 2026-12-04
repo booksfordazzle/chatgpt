@@ -14,10 +14,10 @@
 .philosophy-page .effect-sprite {
  position:absolute;left:var(--sprite-x);top:var(--sprite-y);height:auto;
  width:clamp(80px,11vw,170px);border-radius:0;
- opacity:calc(.15 + var(--effect-presence,.5)*.24);
- transform:translate(-50%,-50%) translate3d(calc(var(--sprite-drift)*var(--effect-shift,0px)),0,0) rotate(var(--sprite-turn)) scale(var(--sprite-scale));
+ opacity:var(--effect-opacity,.28);filter:blur(var(--effect-blur,0px));
+ transform:translate(-50%,-50%) translate3d(var(--effect-x,0px),var(--effect-y,0px),0) rotate(var(--sprite-turn)) scale(calc(var(--sprite-scale)*var(--effect-scale,1)));
 }
-.philosophy-page .tin-sprite {width:clamp(150px,23vw,340px);clip-path:url(#primal-tin-outline);opacity:calc(.35 + var(--effect-presence,.5)*.4)}
+.philosophy-page .tin-sprite {width:clamp(150px,23vw,340px);clip-path:url(#primal-tin-outline);opacity:var(--effect-opacity,.6)}
 @media(max-width:900px) {
  .philosophy-page .effect-copy {max-width:34ch}
  .philosophy-page .effect-copy h2 {font-size:clamp(28px,6.4vw,44px)}
@@ -31,7 +31,7 @@
  .philosophy-page .scene-navigation a {justify-content:center;min-width:44px;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce) {
- .philosophy-page .effect-sprite {transform:translate(-50%,-50%) rotate(var(--sprite-turn)) scale(var(--sprite-scale))}
+ .philosophy-page .effect-sprite {transform:translate(-50%,-50%) rotate(var(--sprite-turn)) scale(var(--sprite-scale));filter:none}
 }
 /* Keep the tin lettering in view and leave the middle free for the statement. */
 .philosophy-page .tin-screen .effect-copy {max-width:760px}
