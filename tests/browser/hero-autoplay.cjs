@@ -48,12 +48,12 @@ async function state(page){
  }
  // Blocked autoplay keeps the full content visible through playback recovery.
  for(const preserveInput of [false,true]){
-  const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:844}});const page=await context.newPage();
-  await page.addInitScript(()=>{window.allowHeroPlayback=false;const autoplay=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'autoplay');Object.defineProperty(HTMLMediaElement.prototype,'autoplay',{get:autoplay.get,set(value){autoplay.set.call(this,this.hasAttribute('data-film')&&!window.allowHeroPlayback?false:value)}});const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){return this.hasAttribute('data-film')&&!window.allowHeroPlayback?Promise.reject(new DOMException('blocked','NotAllowedError')):play.call(this)}});
+  const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},hasTouch:true});const page=await context.newPage();
+  await page.addInitScript(()=>{window.allowHeroPlayback=false;const autoplay=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'autoplay');Object.defineProperty(HTMLMediaElement.prototype,'autoplay',{get:autoplay.get,set(value){autoplay.set.call(this,this.hasAttribute('data-film')&&!window.allowHeroPlayback?false:value)}});const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){return this.hasAttribute('data-film')&&!window.allowHeroPlayback?new Promise(()=>{}):play.call(this)}});
   await page.goto(base);assert.equal((await state(page)).signup,1);
   assert.equal(await page.locator('[data-film]').evaluate(v=>getComputedStyle(v).opacity),'1','The poster-backed video must be visible before playback');
   if(preserveInput){await page.locator('.hero-signup [name=email]').fill('preserve@example.invalid')}
-  await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('.hero-signup [name=email]').click();
+  await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('.hero-signup [name=email]').tap();
   await page.waitForFunction(()=>!document.querySelector('[data-film]').paused);
   if(preserveInput){assert((await state(page)).signup>.99);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'preserve@example.invalid')}
   else{assert.equal((await state(page)).title,1)}

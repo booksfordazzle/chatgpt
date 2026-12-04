@@ -116,9 +116,11 @@ if (film) {
     root.classList.toggle('hero-viewport-short', innerHeight <= 800);
     root.classList.toggle('hero-viewport-small', innerHeight <= 650);
   }
-  async function playHero() {
-    if (reduced.matches || !nearViewport || document.hidden || playPending || film.error) return;
-    const currentGeneration = generation;
+  async function playHero(event) {
+    // Mobile Safari grants playback activation on touchend or click.
+    const activated = event?.isTrusted && (event.type === 'touchend' || event.type === 'click');
+    if (reduced.matches || !nearViewport || document.hidden || film.error || (playPending && !activated)) return;
+    const currentGeneration = ++generation;
     playPending = true;
     film.muted = true;
     try { await film.play(); }
@@ -161,9 +163,9 @@ if (film) {
     if (nearViewport) playHero(); else film.pause();
   }, { threshold: .01 }).observe(scene);
   document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); else playHero(); });
-  ['touchstart', 'pointerdown'].forEach(event => scene.addEventListener(event, () => {
-    if (film.paused) playHero();
-  }, { passive: true }));
+  ['touchend', 'click'].forEach(type => scene.addEventListener(type, event => {
+    if (film.paused) playHero(event);
+  }, { passive: true, capture: true }));
   addEventListener('resize', () => {
     if (innerWidth !== viewportWidth || !matchMedia('(pointer: coarse)').matches) { viewportWidth = innerWidth; captureViewport(); }
   }, { passive: true });
