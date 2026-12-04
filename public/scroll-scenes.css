@@ -210,3 +210,11 @@
     gap: 64px;
   }
 }
+
+.history-compact .story-signature.story-signature-ink {
+  width: min(100%, 480px);
+  aspect-ratio: 620 / 207;
+  background-color: #f1f0e9;
+  mask: url("assets/story-marios-signature-supplied.webp") center / contain no-repeat;
+  mask-mode: luminance;
+}
