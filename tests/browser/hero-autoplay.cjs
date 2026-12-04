@@ -27,7 +27,7 @@ async function state(page){
   assert.deepEqual(await state(page),before,'hero content should stay in place during playback');
   await page.locator('.hero-signup [name=email]').fill('hero-test@example.invalid');
   await video.evaluate(async v=>{v.currentTime=v.duration-.1;v.playbackRate=3;await v.play()});await page.waitForFunction(()=>document.querySelector('[data-film]').currentTime<2);const afterLoop=await state(page);assert(afterLoop.title===1&&afterLoop.signup===1&&!afterLoop.inert);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'hero-test@example.invalid');
-  await page.locator('[data-hero-toggle]').click();assert.equal(await video.evaluate(v=>v.paused),true);await page.locator('[data-hero-toggle]').click();await page.waitForFunction(()=>!document.querySelector('[data-film]').paused);
+  assert.equal(await page.locator('[data-hero-toggle]').count(),0);
   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:`${process.env.SCREENSHOT_DIR}/hero-autoplay-signup-${width}-${lang?'en':'el'}.png`});
   if(width===1440&&!lang){
     await page.setViewportSize({width:390,height:844});
@@ -37,7 +37,7 @@ async function state(page){
     await page.waitForFunction(()=>{const v=document.querySelector('[data-film]');return v.currentSrc.includes('hero-loop-desktop.')&&!v.paused});
   }
   await page.locator('.hero-signup [name=consent]').check();let payload;await page.route('**/api/waitlist',async r=>{payload=r.request().postDataJSON();await r.fulfill({status:503,contentType:'application/json',body:'{"ok":false}'})});await page.locator('.hero-signup button[type=submit]').click();await page.locator('.hero-signup .form-status.error').waitFor();assert.equal(payload.source,'primal-core-hero');assert.equal(payload.consent,true);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'hero-test@example.invalid');
-  assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);console.log('PASS autoplay, nonsticky layout, stationary title and signup across loop, pause and mocked form:',width,lang||'el');await context.close();
+  assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);console.log('PASS autoplay, nonsticky layout, stationary title and signup across loop and mocked form:',width,lang||'el');await context.close();
  }
  // Native autoplay remains authoritative if a competing play() rejects later.
  {
@@ -53,11 +53,11 @@ async function state(page){
   await page.goto(base);assert.equal((await state(page)).signup,1);
   assert.equal(await page.locator('[data-film]').evaluate(v=>getComputedStyle(v).opacity),'1','The poster-backed video must be visible before playback');
   if(preserveInput){await page.locator('.hero-signup [name=email]').fill('preserve@example.invalid')}
-  await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('[data-hero-toggle]').click();
+  await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('#hero-title').click();
   await page.waitForFunction(()=>!document.querySelector('[data-film]').paused);
   if(preserveInput){assert((await state(page)).signup>.99);assert.equal(await page.locator('.hero-signup [name=email]').inputValue(),'preserve@example.invalid')}
   else{assert.equal((await state(page)).title,1)}
-  console.log('PASS autoplay fallback recovery and dedicated play toggle; preserve input:',preserveInput);await context.close();
+  console.log('PASS autoplay fallback recovery and hero interaction; preserve input:',preserveInput);await context.close();
  }
  for(const scenario of['failed','blocked','reduced','no-js']){
   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:700},reducedMotion:scenario==='reduced'?'reduce':'no-preference',javaScriptEnabled:scenario!=='no-js'});const page=await context.newPage();

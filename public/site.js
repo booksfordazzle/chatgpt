@@ -105,10 +105,9 @@ attribution.ready.then(() => document.querySelectorAll('.waitlist-form').forEach
 const film = document.querySelector('[data-film]');
 if (film) {
   const scene = film.closest('.hero-film');
-  const toggle = scene.querySelector('[data-hero-toggle]');
   const desktop = matchMedia('(min-width: 761px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let viewportWidth = innerWidth, userPaused = false, nearViewport = true;
+  let viewportWidth = innerWidth, nearViewport = true;
   let playPending = false, generation = 0, alternateSource;
   function captureViewport() {
     const root = document.documentElement;
@@ -117,29 +116,21 @@ if (film) {
     root.classList.toggle('hero-viewport-short', innerHeight <= 800);
     root.classList.toggle('hero-viewport-small', innerHeight <= 650);
   }
-  function syncToggle() {
-    toggle.hidden = reduced.matches || Boolean(film.error);
-    const paused = film.paused;
-    toggle.setAttribute('aria-label', english ? (paused ? 'Play background video' : 'Pause background video') : (paused ? 'Αναπαραγωγή βίντεο φόντου' : 'Παύση βίντεο φόντου'));
-    toggle.innerHTML = paused
-      ? '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg>'
-      : '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>';
-  }
   async function playHero() {
-    if (reduced.matches || userPaused || !nearViewport || document.hidden || playPending || film.error) return;
+    if (reduced.matches || !nearViewport || document.hidden || playPending || film.error) return;
     const currentGeneration = generation;
     playPending = true;
     film.muted = true;
     try { await film.play(); }
     catch { /* The poster and the full hero copy stay visible. */ }
-    finally { if (currentGeneration === generation) { playPending = false; syncToggle(); } }
+    finally { if (currentGeneration === generation) playPending = false; }
   }
   function configure() {
     generation++; playPending = false;
     film.pause(); film.defaultMuted = true; film.muted = true; film.playsInline = true;
-    film.loop = true; film.autoplay = !reduced.matches && !userPaused; film.controls = false;
+    film.loop = true; film.autoplay = !reduced.matches; film.controls = false;
     captureViewport();
-    if (reduced.matches) { film.classList.remove('has-hero-source', 'is-ready'); syncToggle(); return; }
+    if (reduced.matches) { film.classList.remove('has-hero-source', 'is-ready'); return; }
     const mp4 = desktop.matches ? film.dataset.desktopSrc : film.dataset.mobileSrc;
     const webm = desktop.matches ? film.dataset.desktopWebmSrc : film.dataset.mobileWebmSrc;
     const supportsWebm = Boolean(webm && film.canPlayType('video/webm; codecs="vp9"'));
@@ -148,13 +139,12 @@ if (film) {
     film.poster = desktop.matches ? film.dataset.desktopPoster : film.dataset.mobilePoster;
     if (film.getAttribute('src') !== source) { film.classList.remove('is-ready'); film.src = source; film.preload = 'auto'; film.load(); }
     film.classList.add('has-hero-source');
-    playHero(); syncToggle();
+    playHero();
   }
   film.addEventListener('playing', () => {
-    if (userPaused || reduced.matches || document.hidden || !nearViewport) { film.pause(); return; }
-    film.classList.add('is-ready'); syncToggle();
+    if (reduced.matches || document.hidden || !nearViewport) { film.pause(); return; }
+    film.classList.add('is-ready');
   });
-  film.addEventListener('pause', syncToggle);
   film.addEventListener('canplay', playHero);
   film.addEventListener('error', () => {
     film.classList.remove('is-ready');
@@ -165,19 +155,14 @@ if (film) {
     } else {
       film.classList.remove('has-hero-source');
     }
-    syncToggle();
-  });
-  toggle.addEventListener('click', () => {
-    if (!film.paused) { userPaused = true; film.autoplay = false; film.pause(); }
-    else { generation++; playPending = false; userPaused = false; film.autoplay = true; playHero(); }
   });
   new IntersectionObserver(entries => {
     nearViewport = entries[0].isIntersecting;
     if (nearViewport) playHero(); else film.pause();
   }, { threshold: .01 }).observe(scene);
   document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); else playHero(); });
-  ['touchstart', 'pointerdown'].forEach(event => scene.addEventListener(event, event => {
-    if (!event.target.closest('[data-hero-toggle]') && film.paused) playHero();
+  ['touchstart', 'pointerdown'].forEach(event => scene.addEventListener(event, () => {
+    if (film.paused) playHero();
   }, { passive: true }));
   addEventListener('resize', () => {
     if (innerWidth !== viewportWidth || !matchMedia('(pointer: coarse)').matches) { viewportWidth = innerWidth; captureViewport(); }

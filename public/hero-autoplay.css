@@ -2,8 +2,6 @@
 html .hero-film.hero-autoplay{height:auto}
 html .hero-autoplay .hero-sticky,html .hero-autoplay .hero-sticky:has(.hero-signup){position:relative;top:auto;height:calc(var(--hero-viewport-height,100svh) - var(--header));min-height:0}
 .hero-autoplay .hero-video,.hero-autoplay .hero-poster{object-position:center}
-.hero-autoplay .hero-playback-toggle{position:absolute;z-index:3;right:20px;bottom:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #8f9387;border-radius:50%;background:rgba(8,9,8,.65);color:#fff;cursor:pointer}
-.hero-autoplay .hero-playback-toggle[hidden]{display:none}
 html .hero-autoplay.is-hero-static .hero-sticky{height:auto;min-height:calc(var(--hero-viewport-height,100svh) - var(--header))}
 .hero-autoplay.is-hero-static .hero-content{position:relative;inset:auto;height:auto;min-height:calc(var(--hero-viewport-height,100svh) - var(--header));padding-block:64px}
 .hero-autoplay.is-hero-static .hero-shade{background:rgba(0,0,0,.3);opacity:1}
@@ -19,7 +17,7 @@ html .hero-autoplay.is-hero-static .hero-sticky{height:auto;min-height:calc(var(
 .hero-autoplay .hero-video,.hero-autoplay .hero-shade,.hero-autoplay #hero-title,.hero-autoplay .hero-signup{animation:none;transition:none}
 
 @media(max-width:760px){
-  .hero-autoplay.is-hero-static #hero-title{inset-block-start:-60px}
+  .hero-autoplay.is-hero-static #hero-title{inset-block-start:-50px}
   /* Align with the consent text after the checkbox, gap, and label padding. */
   .hero-autoplay .hero-signup #hero-waitlist-title{padding-inline-start:calc(20px + 12px + 8px);text-align:start}
 }
