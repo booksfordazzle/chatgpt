@@ -175,3 +175,12 @@
     width: min(78%, 231px);
   }
 }
+
+.history-compact #history-label .chapter-image {
+  filter: grayscale(1);
+  object-fit: contain;
+}
+.history-compact .chapter-body h1,
+.history-compact .chapter-body h2 {
+  margin: 0 0 var(--heading-content-gap, 40px);
+}

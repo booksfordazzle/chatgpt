@@ -37,7 +37,30 @@
  }
  function detail(code){const creator=data.creators.find(c=>c.code===code);if(!creator){$('#detail').hidden=true;return;}selected=code;const section=$('#detail');section.hidden=false;section.replaceChildren(node('h2',creator.code+' · '+creator.name));
   section.append(node('p',[statusLabel(creator.status),creator.platform,creator.city,creator.instagram,creator.email].filter(Boolean).join(' · ')));if(creator.notes)section.append(node('p',creator.notes));
-  if(canWrite()){const actions=node('div',undefined,'creator-actions');actions.append(button('Επεξεργασία δημιουργού',()=>editCreator(creator)),button(creator.status==='active'?'Απενεργοποίηση':'Ενεργοποίηση',async()=>{await api('PATCH',{entity:'creator',id:creator.id,values:{status:creator.status==='active'?'inactive':'active'}});await load();}),button('Προσθήκη συνδέσμου',()=>editLink(creator)));section.append(actions);}
+  if(creator.partner_record){
+   const fields={id:'Κωδικός καταλόγου',alt:'Εναλλακτικό Instagram',followers:'Ακόλουθοι',niche:'Κατηγορία',status:'Κατάσταση επικοινωνίας',reason:'Αιτιολογία',date:'Ημερομηνία επικοινωνίας',followup:'Επανεπικοινωνία',cost:'Κόστος',batch:'Ομάδα',linkcheck:'Έλεγχος προφίλ',countcheck:'Έλεγχος ακολούθων',notes:'Σημειώσεις καταλόγου'};
+   const directory=node('details'),list=node('dl');
+   directory.append(node('summary','Στοιχεία καταλόγου συνεργατών'),list);
+   for(const [key,label] of Object.entries(fields)){
+    const value=creator.partner_record[key];
+    if(value!==undefined&&value!=='')list.append(node('dt',label),node('dd',String(value)));
+   }
+   section.append(directory);
+  }
+  if(canWrite()){const actions=node('div',undefined,'creator-actions');actions.append(button('Επεξεργασία δημιουργού',()=>editCreator(creator)),button(creator.status==='active'?'Απενεργοποίηση':'Ενεργοποίηση',async()=>{await api('PATCH',{entity:'creator',id:creator.id,values:{status:creator.status==='active'?'inactive':'active'}});await load();}),button('Προσθήκη συνδέσμου',()=>editLink(creator)));const remove=button('Διαγραφή δημιουργού',async()=>{
+   if(!window.confirm('Να διαγραφεί ο δημιουργός «'+creator.name+'»; Οι προσωπικοί σύνδεσμοι θα απενεργοποιηθούν και τα ιστορικά στατιστικά θα διατηρηθούν.'))return;
+   remove.disabled=true;
+   try{
+    await api('DELETE',{entity:'creator',id:creator.id});
+    selected=null;
+    section.hidden=true;
+    history.replaceState({},'','/admin/creators');
+    await load();
+    say('Ο δημιουργός διαγράφηκε.');
+   }finally{remove.disabled=false;}
+  });
+  remove.classList.add('creator-delete');
+  actions.append(remove);section.append(actions);}
   const title=node('h3','Σύνδεσμοι παρακολούθησης');section.append(title);const links=data.links.filter(l=>l.creator_id===creator.id);
   if(!links.length)section.append(node('p','Δεν υπάρχουν σύνδεσμοι. Πρόσθεσε «default» για /c/'+creator.code+' ή μια θέση δημοσίευσης όπως story01.'));
   for(const link of links){const row=node('div',undefined,'link-row'),anchor=node('a',linkUrl(creator,link));anchor.href=linkUrl(creator,link);anchor.target='_blank';anchor.rel='noopener';const m=data.metrics.find(m=>m.link_id===link.id)||{};
@@ -54,7 +77,7 @@
  $('#forgot-password').onclick=()=>{$('#recovery-panel').hidden=false;$('#recovery-request').elements.email.value=$('#login').elements.email.value;$('#recovery-request').elements.email.focus();};
  $('#recovery-request').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const email=e.target.elements.email.value.trim();try{await api('POST',{action:'request_reset',email});$('#recovery-finish').hidden=false;$('#recovery-finish').elements.email.value=email;say('Αν το email ανήκει σε ενεργό διαχειριστή, στάλθηκε κωδικός επαναφοράς. Έλεγξε τα εισερχόμενα και τα ανεπιθύμητα.');}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#recovery-finish').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.elements.password.value!==f.elements.confirmation.value){say('Οι νέοι κωδικοί δεν ταιριάζουν.');return;}const button=e.submitter;button.disabled=true;try{await api('POST',{action:'finish_reset',email:f.elements.email.value,code:f.elements.code.value,password:f.elements.password.value});f.reset();f.hidden=true;$('#recovery-panel').hidden=true;$('#login').reset();say('Ο κωδικός ενημερώθηκε. Συνδέσου με τον νέο σου κωδικό.');$('#login').elements.email.focus();}catch(error){say(error.message);}finally{button.disabled=false;}};
- $('#login').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await api('POST',{action:'login',email:e.target.elements.email.value.trim(),password:e.target.elements.password.value});e.target.reset();await load();}catch(error){say(error.message);}finally{button.disabled=false;}};
+ $('#login').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await api('POST',{action:'login',email:e.target.elements.email.value.trim(),password:e.target.elements.password.value,remember:e.target.elements.remember.checked});e.target.reset();await load();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#logout').onclick=async()=>{try{await api('POST',{action:'logout'});}catch{}data=null;selected=null;$('#dashboard').hidden=true;$('#login-panel').hidden=false;$('#logout').hidden=true;$('#new-creator').hidden=true;say('Αποσυνδέθηκες.');};
  $('#ranking-metric').onchange=()=>render();
  $('#filters').onsubmit=e=>{e.preventDefault();void load().catch(e=>say(e.message));};$('#new-creator').onclick=()=>editCreator();$('#cancel-edit').onclick=()=>$('#editor').hidden=true;$('#cancel-link').onclick=()=>$('#link-editor').hidden=true;

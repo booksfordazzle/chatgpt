@@ -1,10 +1,12 @@
 import {body,reply,sameOrigin,allowedRequest} from '../server/creators/http.mjs';
 import {cookie,uuidPattern} from '../server/creators/core.mjs';
+import {resolveAdminSession} from '../server/creators/admin-session.mjs';
 import {campaign,paidCookie,capturePaid,eligiblePaid,resolvePaid,recordPaid,paidStore,clientStages,reportMetrics,revokePaid} from '../server/paid-campaign.mjs';
 export function createPaidCampaignHandler(options={}){return async(req,res)=>{
  res.setHeader('X-Robots-Tag','noindex, nofollow');
  if(req.method==='GET'){
-  try{const token=cookie(req,'__Host-pc_admin');if(!token)return reply(res,401,{ok:false});const db=paidStore(options,true);let user;try{user=await db.request('/auth/v1/user',{token});}catch{return reply(res,401,{ok:false});}if(!uuidPattern.test(user.id)||!['owner','manager','viewer'].includes(await db.rpc('creator_admin_role',{p_user:user.id})))return reply(res,403,{ok:false});
+  try{if(!cookie(req,'__Host-pc_admin')&&!cookie(req,'__Host-pc_admin_refresh'))return reply(res,401,{ok:false});const db=paidStore(options,true),session=await resolveAdminSession(req,db);if(!session)return reply(res,401,{ok:false});const {user}=session;if(!uuidPattern.test(user?.id)||!['owner','manager','viewer'].includes(await db.rpc('creator_admin_role',{p_user:user.id})))return reply(res,403,{ok:false});
+   if(session.cookies)res.setHeader('Set-Cookie',session.cookies);
    const q=new URL(req.url,'https://primalcore.gr').searchParams,from=q.get('from')||new Date(Date.now()-29*86400000).toISOString().slice(0,10),to=q.get('to')||new Date().toISOString().slice(0,10),date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
    if(!date(from)||!date(to)||Date.parse(to)<Date.parse(from)||Date.parse(to)-Date.parse(from)>89*86400000)return reply(res,400,{ok:false});
    const counts=await db.rpc('paid_campaign_report',{p_from:from,p_to:to});return reply(res,200,{ok:true,campaign,from,to,timezone:'UTC',scope:'consented_campaign_sessions_only',metrics:reportMetrics(counts)});

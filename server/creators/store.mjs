@@ -4,7 +4,7 @@ export function store({env=process.env,fetchImpl=fetch,config:providedConfig}={}
  const headers={apikey:config.key,...(config.key.startsWith('ey')?{Authorization:'Bearer '+config.key}:{})};
  async function request(path,{method='GET',body,token}={}){
   const response=await fetchImpl(config.url+path,{method,headers:{...headers,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(2500)});
-  if(!response.ok)throw Error('creator_storage');return response.status===204?null:response.json();
+  if(!response.ok)throw Object.assign(Error('creator_storage'),{status:response.status});return response.status===204?null:response.json();
  }
  async function listAll(table,token){const rows=[];for(let offset=0;offset<20000;offset+=1000){const page=await request('/rest/v1/'+table+'?order=created_at.desc&limit=1000&offset='+offset,{token});rows.push(...page);if(page.length<1000)return rows;}throw Error('Explicit pagination required above 20000 records');}
  return {config,request,listAll,rpc:(name,body)=>request('/rest/v1/rpc/'+name,{method:'POST',body}),

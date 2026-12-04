@@ -55,7 +55,7 @@ test('admin data requires provider authentication AND an enabled admin role; vie
  assert.equal((await call(createAdminHandler(fixture()),{method:'GET'})).statusCode,401);
  assert.equal((await call(createAdminHandler(fixture({role:null})),{method:'GET',headers:{cookie:'__Host-pc_admin=token'}})).statusCode,403);
  assert.equal((await call(createAdminHandler(fixture({role:'viewer'})),{method:'PATCH',data:{entity:'creator',id:link.creator_id,values:{status:'inactive'}},headers:{cookie:'__Host-pc_admin=token'}})).statusCode,403);
- const login=await call(createAdminHandler(fixture()),{data:{action:'login',email:'admin@example.com',password:'private'}});assert.equal(login.statusCode,200);assert.match(login.headers['Set-Cookie'],/HttpOnly; Secure; SameSite=Strict/);assert(!login.raw.includes('provider-token'));
+ const login=await call(createAdminHandler(fixture()),{data:{action:'login',email:'admin@example.com',password:'private'}});assert.equal(login.statusCode,200);assert.match(login.headers['Set-Cookie'][0],/HttpOnly; Secure; SameSite=Strict/);assert(!login.raw.includes('provider-token'));
  const listing=await call(createAdminHandler(fixture()),{method:'GET',headers:{cookie:'__Host-pc_admin=token'}});assert.equal(listing.statusCode,200);assert.equal(listing.data.role,'manager');
  const attack=await call(createAdminHandler(fixture()),{method:'PATCH',headers:{cookie:'__Host-pc_admin=token'},data:{entity:'creator',id:link.creator_id,values:{code:'pc999',affiliate_enabled:true}}});assert.equal(attack.statusCode,400);
 });
@@ -95,7 +95,7 @@ test('admin CRUD forwards the verified provider token so database RLS is not byp
  calls.length=0;const created=await call(handler,{headers,data:{entity:'creator',values:{name:'Example',status:'prospect',notes:'Line one\nLine two'}}});assert.equal(created.statusCode,200);
  const mutation=calls.find(c=>c.u.endsWith('/rest/v1/creators'));assert.equal(mutation.i.headers.Authorization,'Bearer user-provider-token');
  const audit=calls.find(c=>c.u.endsWith('/rest/v1/creator_admin_audit'));assert.equal(JSON.parse(audit.i.body).actor,'00000000-0000-4000-8000-000000000001');assert(!audit.i.body.includes('Line one'));
- const logout=await call(createAdminHandler({env:{}}),{data:{action:'logout'}});assert.equal(logout.statusCode,200);assert.match(logout.headers['Set-Cookie'],/Max-Age=0/);
+ const logout=await call(createAdminHandler({env:{}}),{data:{action:'logout'}});assert.equal(logout.statusCode,200);assert(logout.headers['Set-Cookie'].every(value=>value.includes('Max-Age=0')));
 });
 
 test('administrator recovery emails a provider OTP only to an enabled administrator',async()=>{
@@ -114,7 +114,7 @@ test('recovery requires valid one-time proof and role before password update; to
  if(u.includes('/logout?scope=global'))return new Response(null,{status:204});return base.fetchImpl(u,i);
  }});
  assert.equal((await call(h,{data:{action:'finish_reset',email:'owner@example.com',code:'123456',password:'short'}})).statusCode,400);assert.equal(calls.length,0);
- const r=await call(h,{data:{action:'finish_reset',email:'owner@example.com',code:'123456',password:'new-private-password'}});assert.equal(r.statusCode,200);assert.match(r.headers['Set-Cookie'],/Max-Age=0/);assert(!r.raw.includes('recovery-secret'));assert(calls.some(c=>c.u.includes('scope=global')));
+ const r=await call(h,{data:{action:'finish_reset',email:'owner@example.com',code:'123456',password:'new-private-password'}});assert.equal(r.statusCode,200);assert(r.headers['Set-Cookie'].every(value=>value.includes('Max-Age=0')));assert(!r.raw.includes('recovery-secret'));assert(calls.some(c=>c.u.includes('scope=global')));
  const bad=createAdminHandler({...base,fetchImpl:async()=>new Response('{}',{status:403})});assert.equal((await call(bad,{data:{action:'finish_reset',email:'owner@example.com',code:'000000',password:'new-private-password'}})).statusCode,401);
 });
 test('recovery requests are same-origin and throttled with Retry-After',async()=>{
@@ -122,4 +122,24 @@ test('recovery requests are same-origin and throttled with Retry-After',async()=
  assert.equal((await call(h,{data:{action:'request_reset',email:'owner@example.com'},headers:{origin:'https://evil.test'}})).statusCode,403);
  for(let n=0;n<3;n++)assert.equal((await call(h,{data:{action:'request_reset',email:'owner@example.com'}})).statusCode,200);
  const r=await call(h,{data:{action:'request_reset',email:'owner@example.com'}});assert.equal(r.statusCode,429);assert(Number(r.headers['Retry-After'])>0);
+});
+
+test('remembered admin login rotates the refresh cookie after the access cookie expires',async()=>{
+ const base=fixture({role:'owner'}),uid='00000000-0000-4000-8000-000000000001';
+ const h=createAdminHandler({...base,fetchImpl:async(u,i)=>{
+  if(u.includes('grant_type=password'))return Response.json({user:{id:uid},access_token:'access-one',refresh_token:'refresh-one'});
+  if(u.includes('grant_type=refresh_token')){
+   assert.deepEqual(JSON.parse(i.body),{refresh_token:'refresh-one'});
+   return Response.json({user:{id:uid},access_token:'access-two',refresh_token:'refresh-two'});
+  }
+  return base.fetchImpl(u,i);
+ }});
+ const result=await call(h,{data:{action:'login',email:'owner@example.com',password:'example-password',remember:true}});
+ assert.equal(result.statusCode,200);
+ assert.match(result.headers['Set-Cookie'][1],/^__Host-pc_admin_refresh=refresh-one;.*HttpOnly; Secure; SameSite=Strict$/);
+ assert(!result.raw.includes('refresh-one'));
+ const restored=await call(h,{method:'GET',headers:{cookie:'__Host-pc_admin_refresh=refresh-one'}});
+ assert.equal(restored.statusCode,200);
+ assert.match(restored.headers['Set-Cookie'][0],/^__Host-pc_admin=access-two;/);
+ assert.match(restored.headers['Set-Cookie'][1],/^__Host-pc_admin_refresh=refresh-two;/);
 });
