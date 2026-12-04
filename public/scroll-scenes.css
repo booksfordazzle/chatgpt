@@ -201,3 +201,12 @@
 }
 
 .history-route #history-opening img[src$="story-marios-bw.webp"]{filter:none;opacity:1}
+
+.story-alternating .story-product-action {
+  gap: clamp(80px, 11vw, 156px);
+}
+@media (max-width: 760px) {
+  .story-alternating .story-product-action {
+    gap: 64px;
+  }
+}
