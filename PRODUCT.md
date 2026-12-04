@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Greek-speaking visitors interested in a simple men's face-care routine. The product is presented as a men's face balm.
+Greek-speaking visitors interested in a simple face-care routine. The product is presented as a face balm, using gender-neutral product positioning per the owner's latest instruction.
 
 ## Product Purpose
 

@@ -45,7 +45,7 @@ test('prelaunch homepages retain bilingual FAQ and brand schema without Product 
 
 test('LLM Markdown includes every current bilingual benefit, ingredient and FAQ and only real local URLs',async()=>{
  const full=await load('llms-full.txt'),summary=await load('llms.txt');
- assert(summary.startsWith("# PRIMAL CORE — 5-Ingredient Men's Natural Face Balm (Beef Tallow & Chios Mastic)"));
+ assert(summary.startsWith("# PRIMAL CORE — 5-Ingredient Natural Face Balm (Beef Tallow & Chios Mastic)"));
  for(const relative of ['index.html','en/index.html']){
   const content=homeContent(await readFile('public/'+relative,'utf8'));
   for(const item of [...content.benefits,...content.ingredients,...content.faq])assert(full.includes(`### ${item.title}\n\n${item.text}`),item.title);
