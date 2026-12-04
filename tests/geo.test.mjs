@@ -92,7 +92,7 @@ test('organization identity and default-language alternates use confirmed public
   ['Η ετικέτα','Ο Ιπποκράτης','Ο Διοσκουρίδης','Από τη θεωρία στην πράξη','Το PRIMAL CORE']);
  assert.doesNotMatch(story,/class="history-navigation"/);
  assert(story.includes('<br><strong>Να ξέρεις τι βάζεις στο δέρμα σου.<br>Και γιατί.</strong>'));
- assert(story.includes('<strong>Μάριος Σπύρογλου</strong><br>Ιδρυτής, PRIMAL CORE'));
+ assert.match(story, /story-marios-signature-supplied\.webp" alt="Μάριος Σπύρογλου"[^>]*>Ιδρυτής, PRIMAL CORE/);
  assert(!story.includes('μπώ'));
  for(const relative of ['en/about.html','philosophy.html','en/philosophy.html']){
   const html=await load(relative);assert.equal([...html.matchAll(/<h1\b/g)].length,1,relative);assert.match(html,/<h2[^>]*class="chapter-title"/);assert(!html.includes('μπώ'));

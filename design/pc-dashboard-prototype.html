@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PC</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#86868b;--line:#e8e8ed;--acc:#0071e3;--ok:#1a9d4b;--okbg:#e6f6ec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#2c2c2e;--acc:#2997ff;--ok:#30d158;--okbg:#12301d}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#2c2c2e;--acc:#2997ff;--ok:#30d158;--okbg:#12301d}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font-weight:700;letter-spacing:.12em;font-size:14px}
+.brand span{color:var(--mute);font-weight:500;letter-spacing:0;margin-left:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:980px;padding:10px 20px;background:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--acc);padding:8px 12px;font-weight:500}
+button.soft{background:var(--line);color:var(--ink)}
+h1{font-size:34px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+input[type=date]{color-scheme:light dark}
+.pill{cursor:pointer;font-weight:500;display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:980px;padding:6px 14px;font-size:14px;color:var(--mute)}
+.card{background:var(--card);border-radius:22px;padding:24px;margin-top:20px}
+.card h2{font-size:20px;margin:0 0 4px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 20px}
+.funnel{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.step{text-align:center;position:relative;padding:8px 4px}
+.step .n{font-size:40px;font-weight:700;letter-spacing:-.02em}
+.step .l{font-size:13px;color:var(--mute);line-height:1.3}
+.step .bar{height:6px;border-radius:3px;background:var(--line);margin:10px 8px 0}
+.step:not(:last-child)::after{content:"›";position:absolute;right:-8px;top:18px;color:var(--mute);font-size:24px}
+.note{margin-top:18px;padding:14px 16px;background:var(--bg);border-radius:14px;font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+.row{display:flex;align-items:center;gap:14px;padding:14px 0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.grow{flex:1;min-width:0}
+.name{font-weight:600}
+.meta{font-size:14px;color:var(--mute)}
+.badge{background:var(--okbg);color:var(--ok);border-radius:980px;padding:4px 12px;font-size:13px;font-weight:600}
+.kv{display:flex;gap:22px;text-align:center}
+.kv div b{display:block;font-size:20px}
+.kv div span{font-size:12px;color:var(--mute)}
+details{margin-top:20px}
+summary{cursor:pointer;color:var(--acc);font-weight:500;list-style:none}
+summary::-webkit-details-marker{display:none}
+.scroll{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+dialog{border:0;border-radius:24px;padding:28px;width:min(440px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+label{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.later{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+.later p{font-size:13px;color:var(--mute)}
+.tg{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-left:8px;cursor:pointer}
+.tg input{accent-color:var(--acc);width:18px;height:18px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:32px 28px}
+.cg .full{grid-column:1/-1}
+.ct{font-weight:600;margin:0 0 10px}
+.hb{display:grid;grid-template-columns:80px 1fr 36px;align-items:center;gap:10px;margin:12px 0;font-size:14px}
+.hb .tr{background:var(--line);border-radius:6px;height:12px}
+.hb i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:2px}
+.hb b{text-align:right}
+svg{max-width:100%;height:auto;display:block}
+.ax{fill:var(--mute);font-size:11px}
+.dn{display:flex;align-items:center;gap:18px}
+.dn .big{font-size:15px}
+.dn .big b{display:block;font-size:22px}
+.row.cl{cursor:pointer;border-radius:14px;padding:14px 10px;margin:0 -10px}.row.cl:hover{background:var(--bg)}
+.name a{color:inherit;text-decoration:none}.name a:hover,h2 a:hover{color:var(--acc);text-decoration:underline}h2 a{color:inherit;text-decoration:none}
+.av{overflow:hidden;flex:none}.av img{width:100%;height:100%;object-fit:cover}
+.ds{margin:16px 0}.ds>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.ds b{font-size:22px}
+.ds .tr{margin-top:6px;background:var(--line);border-radius:4px;height:6px}.ds i{display:block;height:6px;border-radius:4px;background:var(--acc);min-width:2px}
+.av.ed{position:relative;cursor:pointer}.av.ed::after{content:"Αλλαγή";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);color:#fff;font-size:9px;line-height:1;text-align:center;padding:3px 0 4px}
+.tp{display:flex;align-items:center;gap:10px;margin:12px 0;cursor:pointer}.tp .grow{min-width:0}.tp .av{width:32px;height:32px;font-size:13px}
+.rk{width:16px;font-weight:700;color:var(--mute)}.tp:first-child .rk{color:var(--acc)}
+.tp .nm2{font-size:14px;font-weight:600}.tp .tr{margin-top:4px;background:var(--line);border-radius:4px;height:6px}.tp i{display:block;height:6px;border-radius:4px;background:var(--acc);min-width:2px}.tp b{min-width:32px;text-align:right}
+.up{color:var(--ok)}.dn2{color:#ff3b30}.kp.ef{grid-template-columns:repeat(3,1fr);margin-top:14px}.ef .kc b{font-size:22px}.ef .kc span{min-height:2.6em}
+.i{background:none;color:var(--mute);border:1px solid var(--line);border-radius:50%;width:20px;height:20px;padding:0;font-size:12px;font-weight:600;line-height:1;margin-left:6px;vertical-align:middle;cursor:pointer}.i:hover{color:var(--acc);border-color:var(--acc)}
+#tip{position:fixed;z-index:100;max-width:290px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.45;display:none;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.danger{background:#ff3b30;color:#fff}.actions .danger{margin-right:auto}
+.lk{display:flex;gap:8px;align-items:center}.lk input{flex:1}.lk button{white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kc{background:var(--bg);border-radius:16px;padding:16px}
+.kc span{font-size:13px;color:var(--mute);display:block;min-height:2.6em;line-height:1.3}
+.kc b{font-size:34px;letter-spacing:-.02em;display:block;margin-top:6px}
+.kc small{display:block;font-size:12px;color:var(--mute);margin-top:2px;min-height:1.2em}
+@media(max-width:600px){.cg{grid-template-columns:1fr}.kp{grid-template-columns:1fr 1fr}}
+.wrap{display:flex;flex-direction:column}.wrap>section:nth-of-type(3){order:1}.wrap>section:nth-of-type(1),.wrap>section:nth-of-type(2),.wrap>section:nth-of-type(4){order:2}
+@media(min-width:1100px){
+.wrap{max-width:1800px;padding:20px 32px 32px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+.wrap>header{grid-column:1/-1;grid-row:1;margin:0}
+.wrap>h1{grid-column:1/7;grid-row:2;margin:0;font-size:28px;align-self:end}
+.wrap>.sub{grid-column:7/-1;grid-row:2;margin:0;display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;align-self:end}
+.wrap>.card{margin-top:0;padding:20px}
+.wrap>section:nth-of-type(1){grid-column:1/-1;grid-row:3}
+.wrap>section:nth-of-type(2){grid-column:1/8;grid-row:4}
+.wrap>section:nth-of-type(3){grid-column:1/8;grid-row:5}
+.wrap>section:nth-of-type(4){grid-column:8/-1;grid-row:4/span 2;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.kc b{font-size:30px}.step .n{font-size:32px}
+.wrap>section:nth-of-type(3){grid-column:1/-1;grid-row:3}
+.wrap>section:nth-of-type(1){grid-column:1/-1;grid-row:4}
+.wrap>section:nth-of-type(2){grid-column:1/8;grid-row:5}
+.wrap>section:nth-of-type(4){grid-column:8/-1;grid-row:5}
+.cg{grid-template-columns:1.7fr 1fr 1fr;gap:24px}.cg .full{grid-column:auto}
+}
+@media(max-width:600px){h1{font-size:28px}.funnel{grid-template-columns:1fr 1fr}.step::after{display:none!important}.kv{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">PRIMAL CORE<span>Δημιουργοί</span></div>
+    <div>
+      <button class="ghost" onclick="document.getElementById('help').showModal()">Βοήθεια</button>
+      <button onclick="document.getElementById('add').showModal()">+ Νέος δημιουργός</button>
+    </div>
+  </header>
+
+  <h1>Πώς πάει η καμπάνια</h1>
+  <p class="sub">Από την πρώτη επίσκεψη μέχρι την εγγραφή. <button type="button" class="pill" id="rg" onclick="openRg()">4 Νοε 2026 – 3 Δεκ 2026 ▾</button> <label class="tg"><input type="checkbox" id="demo" checked> Δείγμα δεδομένων</label></p>
+
+  <section class="card">
+    <h2>Η εικόνα σου <button class="i" data-t="Το ▲ ή ▼ συγκρίνει με την προηγούμενη περίοδο ίδιας διάρκειας. Π.χ. ▲ +12% σημαίνει 12% περισσότερα από πριν, ▼ 5% λιγότερα.">i</button></h2>
+    <p class="hint" id="rh">Ενεργοί: 1 · Σύνολο: 1 · 4 Νοε 2026 – 3 Δεκ 2026 · UTC</p>
+    <div class="kp">
+      <div class="kc"><span>Καταγεγραμμένες επισκέψεις</span><b>0</b><small></small></div>
+      <div class="kc"><span>Ολοκληρώσεις τεστ</span><b>0</b><small id="s1"></small></div>
+      <div class="kc"><span>Μοναδικές επαφές με email</span><b>0</b><small id="s2"></small></div>
+      <div class="kc"><span>Εγγραφές στη λίστα αναμονής</span><b>0</b><small></small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Ενέργειες επισκεπτών</h2>
+    <p class="hint">Συνολικές ενέργειες στην επιλεγμένη περίοδο. Κάθε βήμα δείχνει πόσοι έφτασαν μέχρι εκεί.</p>
+    <div class="funnel">
+      <div class="step"><div class="n">0</div><div class="l">Επισκέψεις</div><div class="bar"></div></div>
+      <div class="step"><div class="n">0</div><div class="l">Ξεκίνησαν το τεστ</div><div class="bar"></div></div>
+      <div class="step"><div class="n">0</div><div class="l">Ολοκλήρωσαν το τεστ</div><div class="bar"></div></div>
+      <div class="step"><div class="n">0</div><div class="l">Άφησαν email</div><div class="bar"></div></div>
+      <div class="step"><div class="n">0</div><div class="l">Λίστα αναμονής</div><div class="bar"></div></div>
+    </div>
+    <div class="note" id="note"><b>Τι να προσέξεις:</b> 4 άνθρωποι πάτησαν τον σύνδεσμο, αλλά καμία επίσκεψη δεν καταγράφηκε ακόμη (1 ήταν bot ή προεπισκόπηση). Τα πρώτα αποτελέσματα θα εμφανιστούν εδώ.</div>
+  </section>
+
+  <section class="card">
+    <h2>Σε γραφήματα</h2>
+    <p class="hint" id="ce"></p>
+    <div class="cg">
+      <div class="full"><p class="ct">Επισκέψεις στον χρόνο</p><div id="cl"></div></div>
+      <div><p class="ct" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Top δημιουργοί <button class="i" data-t="Ο όγκος δεν λέει όλη την ιστορία: ένας με 600 επισκέψεις και 2% email είναι χείροτερος από έναν με 200 και 9%. Διάλεξε Μετατροπή % για κατάταξη ποιότητας.">i</button><select id="tm" style="width:auto;padding:6px 10px;font-size:13px"><option value="3">Επαφές με email</option><option value="2">Ολοκληρώσεις τεστ</option><option value="4">Εγγραφές λίστας</option><option value="0">Επισκέψεις</option><option value="r">Μετατροπή %</option></select></p><div id="cb"></div></div>
+      <div><p class="ct">Ολοκλήρωση τεστ</p><div id="cd"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Οι δημιουργοί σου <button class="i" data-t="Το ποσοστό δίπλα στον κωδικό δείχνει πόσοι από τους επισκέπτες του άφησαν email. Το ▲ ▼ κάτω από τα νούμερα συγκρίνει με την προηγούμενη περίοδο ίδιας διάρκειας. Πάτα στη γραμμή για λεπτομέρειες.">i</button></h2>
+    <p class="hint">Πάτα σε έναν δημιουργό για να δεις τι έφερε.</p><div class="lk" style="margin-bottom:6px"><input id="q" placeholder="Αναζήτηση δημιουργού…"><select id="fs" style="width:auto"><option value="">Όλοι</option><option>Ενεργός</option><option>Προς προσέγγιση</option></select></div><div id="crl"></div>
+    <div class="row" style="display:none">
+      <div class="av">M</div>
+      <div class="grow"><div class="name">marios</div><div class="meta">pc001 · Instagram</div></div>
+      <div class="kv"><div><b>4</b><span>κλικ</span></div><div><b>0</b><span>επισκέψεις</span></div><div><b>0</b><span>email</span></div></div>
+      <span class="badge">Ενεργός</span>
+    </div>
+
+    <details>
+      <summary>Δες όλα τα στοιχεία ›</summary>
+      <div class="scroll">
+        <table>
+          <tr><th>Δημιουργός</th><th>Κλικ</th><th>Bots</th><th>Επισκέψεις</th><th>Ενάρξεις</th><th>Ολοκληρώσεις</th><th>Email</th><th>Έρευνα</th><th>Λίστα</th><th>Κόστος €</th><th>€ / email</th></tr>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <p style="margin:14px 0 0"><button class="soft">Λήψη CSV</button></p>
+    </details>
+  </section>
+</div>
+
+<dialog id="add">
+  <h2 style="margin:0">Νέος δημιουργός</h2>
+  <label>Όνομα</label><input id="fn" placeholder="π.χ. Μάριος">
+  <label>Λογαριασμός Instagram</label><input id="fig" placeholder="@όνομα ή instagram.com/όνομα">
+  <label>Email</label><input id="femail" type="email" placeholder="name@email.com">
+  
+  <label>Κόστος συνεργασίας (€, προαιρετικό)</label><input id="fcost" type="number" min="0" placeholder="π.χ. 50 (αξία προϊόντος ή αμοιβή)">
+  <label>Κατάσταση</label>
+  <select id="fst"><option>Προς προσέγγιση</option><option>Ενεργός</option></select>
+  <label>Προσωπικός σύνδεσμος</label>
+  <div class="lk"><input id="plink" readonly value="https://primalcore.gr/?ref=pc002"><button type="button" class="soft" id="cp">Αντιγραφή</button></div>
+  <label>Σημειώσεις</label><textarea id="fnt" rows="2"></textarea>
+  <details class="later">
+    <summary>Για αργότερα (προμήθεια, κωδικός έκπτωσης)</summary>
+    <p>Ανενεργά μέχρι την κυκλοφορία. Δεν εφαρμόζονται προμήθειες ή πληρωμές.</p>
+    <label>Προμήθεια (100 μονάδες = 1%)</label><input disabled>
+    <label>Κωδικός έκπτωσης</label><input disabled>
+    <label>Έκπτωση %</label><input disabled>
+  </details>
+  <div class="actions"><button class="ghost" onclick="document.getElementById('add').close()">Ακύρωση</button><button onclick="saveCr()">Αποθήκευση</button></div>
+</dialog>
+
+<dialog id="rgd"><h2 style="margin:0">Επιλογή περιόδου</h2>
+  <div class="chips"><button type="button" class="soft" onclick="pre(7)">7 ημέρες</button><button type="button" class="soft" onclick="pre(30)">30 ημέρες</button><button type="button" class="soft" onclick="pre('m')">Αυτός ο μήνας</button><button type="button" class="soft" onclick="pre('p')">Προηγούμενος μήνας</button></div>
+  <label>Από</label><input type="date" id="d1"><label>Έως</label><input type="date" id="d2">
+  <div class="actions"><button class="ghost" onclick="document.getElementById('rgd').close()">Ακύρωση</button><button onclick="applyRg()">Εφαρμογή</button></div></dialog>
+
+<dialog id="det"><div id="detc"></div><div class="actions"><button class="danger" id="del" onclick="delCr(this)">Διαγραφή δημιουργού</button><button class="ghost" onclick="document.getElementById('det').close()">Κλείσιμο</button></div></dialog>
+
+<dialog id="help">
+  <h2 style="margin:0 0 10px">Πώς δουλεύει</h2>
+  <p>1. Δίνεις σε κάθε δημιουργό τον δικό του σύνδεσμο.<br>2. Όταν κάποιος τον ανοίγει, η διαδρομή του εμφανίζεται εδώ.<br>3. Βλέπεις ποιος δημιουργός φέρνει τα περισσότερα email και εγγραφές.</p>
+  <p style="margin:12px 0 0"><b>Τι σημαίνουν τα σύμβολα</b><br>▲ ▼ : σύγκριση με την προηγούμενη περίοδο ίδιας διάρκειας.<br>Ποσοστό δίπλα στον δημιουργό: πόσοι επισκέπτες του άφησαν email (ποιότητα).<br>⚠️ κλικ χωρίς επισκέψεις · 💤 ανενεργός 7+ ημέρες · ⭐ εξαιρετική μετατροπή.</p>
+  <div class="actions"><button onclick="document.getElementById('help').close()">Κατάλαβα</button></div>
+</dialog>
+<div id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const DATA={
+ demo:{f:[1240,610,342,187,96],days:[40,95,120,210,180,260,190,145],cr:[['marios',82],['eleni',64],['nikos',41]],
+  cs:[{id:'pc001',n:'marios',ig:'instagram',cost:80,la:0,dv:[12,-5],k:700,b:9,r:40,f:[620,300,170,82,48]},{id:'pc002',n:'eleni',ig:'instagram',cost:50,la:8,dv:[3,18],k:450,b:6,r:22,f:[400,190,110,64,30]},{id:'pc003',n:'nikos',ig:'instagram',cost:120,la:1,dv:[-9,7],k:250,b:4,r:12,f:[220,120,62,41,18]}]},
+ real:{f:[0,0,0,0,0],days:[0,0,0,0,0,0,0,0],cr:[['marios',0]],
+  cs:[{id:'pc001',n:'marios',ig:'',cost:0,la:null,k:4,b:1,r:0,f:[0,0,0,0,0]}]}
+};
+let CUR;
+const M=['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιούν','Ιούλ','Αύγ','Σεπ','Οκτ','Νοε','Δεκ'];
+const fd=d=>d.getUTCDate()+' '+M[d.getUTCMonth()],fy=d=>fd(d)+' '+d.getUTCFullYear();
+let RG={from:new Date(Date.UTC(2026,10,4)),to:new Date(Date.UTC(2026,11,3))};
+function build(demo){const src=demo?DATA.demo:DATA.real,fac=demo?(Math.round((RG.to-RG.from)/864e5)+1)/29:0,s=a=>a.map(v=>Math.round(v*fac));
+ const cs=src.cs.map(c=>demo?Object.assign({},c,{o:c,f:s(c.f),k:Math.round(c.k*fac),b:Math.round(c.b*fac),r:Math.round(c.r*fac)}):c);
+ return {cs,cr:cs.map(c=>[c.n,c.f[3]]),days:demo?s(src.days):src.days,f:[0,1,2,3,4].map(j=>cs.reduce((a,c)=>a+c.f[j],0))}}
+function bd(c){const t=c.s||'Ενεργός',a=t==='Ενεργός';return '<span class="badge"'+(a?'':' style="background:var(--line);color:var(--mute)"')+'>'+t+'</span>'}
+function iso(d){return d.toISOString().slice(0,10)}
+function openRg(){document.getElementById('d1').value=iso(RG.from);document.getElementById('d2').value=iso(RG.to);document.getElementById('rgd').showModal()}
+function applyRg(){const a=document.getElementById('d1').value,b=document.getElementById('d2').value;if(!a||!b)return;let x=new Date(a+'T00:00:00Z'),y=new Date(b+'T00:00:00Z');if(x>y){const t=x;x=y;y=t}RG={from:x,to:y};document.getElementById('rgd').close();render()}
+function pre(k){const t=new Date(),T=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()),D=864e5;let a,b=new Date(T);
+ if(k===7)a=new Date(T-6*D);else if(k===30)a=new Date(T-29*D);else if(k==='m')a=new Date(Date.UTC(t.getFullYear(),t.getMonth(),1));else{a=new Date(Date.UTC(t.getFullYear(),t.getMonth()-1,1));b=new Date(Date.UTC(t.getFullYear(),t.getMonth(),0))}
+ RG={from:a,to:b};document.getElementById('rgd').close();render()}
+function igh(v){v=(v||'').trim();const m=v.match(/instagram\.com\/([A-Za-z0-9._]+)/i);if(m)v=m[1];v=v.replace(/^@/,'');return /^[A-Za-z0-9._]+$/.test(v)?v:''}
+function saveCr(){const n=document.getElementById('fn').value.trim();if(!n){document.getElementById('fn').focus();return}
+ const num=Math.max(DATA.real.cs.length,DATA.demo.cs.length)+1,id='pc'+String(num).padStart(3,'0');
+ const c={id,n,ig:igh(document.getElementById('fig').value),s:document.getElementById('fst').value,cost:+document.getElementById('fcost').value||0,la:null,k:0,b:0,r:0,f:[0,0,0,0,0]};
+ DATA.real.cs.push(c);DATA.demo.cs.push(c);
+ ['fn','fig','femail','fnt','fcost'].forEach(x=>{document.getElementById(x).value=''});
+ document.getElementById('plink').value='https://primalcore.gr/?ref=pc'+String(num+1).padStart(3,'0');
+ document.getElementById('add').close();render()}
+function render(){
+ const demo=document.getElementById('demo').checked,d=build(demo);CUR=d;
+ document.getElementById('rg').textContent=fy(RG.from)+' – '+fy(RG.to)+' ▾';
+ document.getElementById('rh').textContent='Ενεργοί: '+d.cs.filter(c=>(c.s||'Ενεργός')==='Ενεργός').length+' · Σύνολο: '+d.cs.length+' · '+fy(RG.from)+' – '+fy(RG.to)+' · UTC';
+ document.querySelectorAll('.step').forEach((s,i)=>{
+  s.querySelector('.n').textContent=d.f[i].toLocaleString('el-GR');
+  const p=d.f[0]?Math.round(d.f[i]/d.f[0]*100):0;
+  s.querySelector('.bar').style.background='linear-gradient(90deg,var(--acc) '+p+'%,var(--line) '+p+'%)';
+ });
+ const k=[d.f[0],d.f[2],d.f[3],d.f[4]];
+ document.querySelectorAll('.kc b').forEach((e,i)=>e.textContent=k[i].toLocaleString('el-GR'));
+ document.getElementById('s1').textContent=!demo&&d.f[1]===0?'Χωρίς ενάρξεις τεστ':'';
+ document.getElementById('s2').textContent=!demo&&d.f[0]===0?'Χωρίς καταγεγραμμένες επισκέψεις':'';
+ const note=document.getElementById('note');
+ note.innerHTML=demo?'<b>Δείγμα δεδομένων:</b> τα νούμερα και τα γραφήματα είναι ενδεικτικά, για να δεις πώς θα φαίνονται. Κλείσε τον διακόπτη πάνω για τα πραγματικά.':'<b>Τι να προσέξεις:</b> 4 άνθρωποι πάτησαν τον σύνδεσμο, αλλά καμία επίσκεψη δεν καταγράφηκε ακόμη (1 ήταν bot ή προεπισκόπηση). Τα πρώτα αποτελέσματα θα εμφανιστούν εδώ.';
+ document.getElementById('ce').textContent=demo?'Ενδεικτικά δεδομένα.':'Τα γραφήματα θα γεμίσουν με τα πρώτα πραγματικά δεδομένα.';
+ const sm=document.querySelectorAll('.kc small'),dl=[12,-5,8,21];
+ if(demo)dl.forEach((v,i)=>{sm[i].innerHTML='<span class="'+(v>=0?'up':'dn2')+'">'+(v>=0?'▲ +':'▼ ')+Math.abs(v)+'%</span> vs προηγ.'});else{sm[0].textContent='';sm[3].textContent=''}
+ document.getElementById('note').innerHTML=alerts(d,demo);
+ // line
+ const W=Math.round(document.getElementById('cl').clientWidth)||400,H=180,L=30,R=8,T=10,B=24,mx=Math.max(...d.days)||4,n=d.days.length;
+ const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(H-T-B)*(1-v/mx);
+ const line='M'+d.days.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' L');
+ const area=line+' L'+X(n-1)+','+(H-B)+' L'+X(0)+','+(H-B)+' Z';
+ const grid=[0,.5,1].map(f=>{const y=T+(H-T-B)*(1-f);return '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--line)"/><text class="ax" x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(mx*f)+'</text>'}).join('');
+ document.getElementById('cl').innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+grid+'<path d="'+area+'" style="fill:var(--acc);opacity:.12"/><path d="'+line+'" style="fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><text class="ax" x="'+L+'" y="'+(H-6)+'">'+fd(RG.from)+'</text><text class="ax" x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+fd(RG.to)+'</text></svg>';
+ document.getElementById('crl').innerHTML=d.cs.map((c,i)=>!flt(c)?'':'<div class="row cl" data-i="'+i+'" role="button" tabindex="0">'+av(c)+'<div class="grow"><div class="name">'+nm(c)+'</div><div class="meta">'+c.id+(c.f[0]?' · '+pc(c.f[3],c.f[0]):'')+'</div></div><div class="kv"><div><b>'+c.f[0]+'</b><span>επισκέψεις</span>'+dtl(c.dv&&c.dv[0])+'</div><div><b>'+c.f[3]+'</b><span>email</span>'+dtl(c.dv&&c.dv[1])+'</div></div>'+bd(c)+'</div>').join('')||'<p class="hint">Κανένας δημιουργός.</p>';
+ document.getElementById('tb').innerHTML=d.cs.map(c=>'<tr><td>'+c.id+' · '+c.n+'</td><td>'+c.k+'</td><td>'+c.b+'</td><td>'+c.f[0]+'</td><td>'+c.f[1]+'</td><td>'+c.f[2]+'</td><td>'+c.f[3]+'</td><td>'+c.r+'</td><td>'+c.f[4]+'</td><td>'+(c.cost||'—')+'</td><td>'+cpe(c)+'</td></tr>').join('');
+ // bars
+ const mv=document.getElementById('tm').value,mi=+mv,tp=d.cs.map((c,i)=>({c,i,v:mv==='r'?(c.f[0]?Math.round(c.f[3]/c.f[0]*1000)/10:0):c.f[mi]})).sort((a,b)=>b.v-a.v).slice(0,5),cm=Math.max(...tp.map(t=>t.v),1);
+ document.getElementById('cb').innerHTML=tp.every(t=>!t.v)?'<p class="hint">Δεν υπάρχουν ακόμη αποτελέσματα για αυτή τη μέτρηση.</p>':tp.map((t,k)=>'<div class="tp" data-i="'+t.i+'"><span class="rk">'+(k+1)+'</span>'+av(t.c)+'<div class="grow"><div class="nm2">'+t.c.n+'</div><div class="tr"><i style="width:'+(t.v/cm*100)+'%"></i></div></div><b>'+t.v+(mv==='r'?'%':'')+'</b></div>').join('');
+ // donut
+ const p=d.f[1]?d.f[2]/d.f[1]:0,C=2*Math.PI*54;
+ document.getElementById('cd').innerHTML='<div class="dn"><svg width="130" height="130" viewBox="0 0 140 140"><circle cx="70" cy="70" r="54" style="fill:none;stroke:var(--line);stroke-width:16"/><circle cx="70" cy="70" r="54" transform="rotate(-90 70 70)" style="fill:none;stroke:var(--acc);stroke-width:16;stroke-linecap:round" stroke-dasharray="'+(C*p)+' '+C+'"/><text x="70" y="78" text-anchor="middle" style="font-size:26px;font-weight:700;fill:var(--ink)">'+(d.f[1]?Math.round(p*100)+'%':'—')+'</text></svg><div class="big"><b>'+d.f[2]+' από '+d.f[1]+'</b>ολοκλήρωσαν το τεστ που ξεκίνησαν</div></div>';
+}
+document.getElementById('demo').addEventListener('change',render);
+function pc(a,b){return b?Math.round(a/b*1000)/10+'%':'—'}
+function cpe(c){return c.cost&&c.f[3]?(c.cost/c.f[3]).toFixed(2)+' €':'—'}
+function flt(c){const q=document.getElementById('q').value.trim().toLowerCase(),s=document.getElementById('fs').value;return(!s||(c.s||'Ενεργός')===s)&&(!q||(c.n+c.id+(c.ig||'')).toLowerCase().includes(q))}
+function effRow(c){const f=c.f;return '<div class="kp ef"><div class="kc"><span>Επισκέψεις → email</span><b>'+pc(f[3],f[0])+'</b></div><div class="kc"><span>Τεστ → ολοκλήρωση</span><b>'+pc(f[2],f[1])+'</b></div><div class="kc"><span>Κόστος ανά email</span><b>'+cpe(c)+'</b></div></div><p class="hint" style="margin:10px 0 0">Μετατροπή = ποσοστό όσων έφτασαν στο επόμενο βήμα. Μεγαλύτερο ποσοστό = ποιοτικότερη κίνηση.</p><label>Κόστος συνεργασίας (€)</label><input type="number" min="0" id="cc" value="'+(c.cost||'')+'" placeholder="0">'}
+function alerts(d,demo){const out=[];if(demo)out.push('ℹ️ Δείγμα δεδομένων: τα νούμερα είναι ενδεικτικά.');
+ d.cs.forEach(c=>{const a=(c.s||'Ενεργός')==='Ενεργός';
+  if(c.k>0&&c.f[0]===0)out.push('⚠️ <b>'+c.n+'</b>: '+c.k+' κλικ αλλά 0 επισκέψεις. Ίσως χαλασμένος σύνδεσμος ή μόνο bots.');
+  else if(a&&c.la>=7)out.push('💤 <b>'+c.n+'</b>: καμία ενέργεια εδώ και '+c.la+' ημέρες. Ισως χρειάζεται ένα μήνυμα υπενθύμισης.')});
+ const t=d.f[0],avg=t?d.f[3]/t:0,best=d.cs.filter(c=>c.f[0]>=50).sort((a,b)=>b.f[3]/b.f[0]-a.f[3]/a.f[0])[0];
+ if(best&&avg&&best.f[3]/best.f[0]>avg*1.15)out.push('⭐ <b>'+best.n+'</b>: μετατροπή '+pc(best.f[3],best.f[0])+' (μέσος όρος '+pc(d.f[3],t)+'). Αξίζει περισσότερη συνεργασία.');
+ return '<b>Τι να προσέξεις</b><button class="i" data-t="Βρίσκονται αυτόματα: ⚠️ κλικ χωρίς επισκέψεις (πιθανό πρόβλημα στον σύνδεσμο), 💤 καμία ενέργεια για 7+ ημέρες, ⭐ μετατροπή πολύ πάνω από τον μέσο όρο (αξίζει περισσότερη συνεργασία).">i</button>'+(out.length?out.map(x=>'<div style="margin-top:8px;color:var(--ink)">'+x+'</div>').join(''):'<div style="margin-top:8px">✅ Δεν υπάρχει κάτι που χρειάζεται προσοχή.')}
+function showQr(id){const e=document.getElementById('qr');if(e.style.display==='block'){e.style.display='none';return}
+ e.innerHTML='';e.style.display='block';if(typeof QRCode==='undefined'){e.textContent='Το QR δεν φορτώθηκε.';return}
+ const w=document.createElement('div');w.style.cssText='display:inline-block;background:#fff;padding:12px;border-radius:14px';e.appendChild(w);
+ new QRCode(w,{text:'https://primalcore.gr/?ref='+id,width:150,height:150,colorDark:'#000000',colorLight:'#ffffff'});
+ const p=document.createElement('p');p.className='hint';p.style.marginTop='8px';p.textContent='Σκάναρέ το ή κάνε screenshot για stories και εκτυπώσεις.';e.appendChild(p)}
+function dtl(v){return v==null?'':'<span style="display:block;font-size:12px;font-weight:600;color:'+(v>=0?'var(--ok)':'#ff3b30')+'">'+(v>=0?'▲ +':'▼ ')+Math.abs(v)+'%</span>'}
+function av(c){return '<div class="av">'+(c.img?'<img src="'+c.img+'" alt="">':c.n[0].toUpperCase())+'</div>'}
+function nm(c){return c.ig?'<a href="https://instagram.com/'+c.ig+'" target="_blank" rel="noopener" title="Άνοιγμα στο Instagram">'+c.n+'</a>':c.n}
+function cpy(b){const i=b.previousElementSibling;const ok=()=>{b.textContent='Αντιγράφηκε ✓';setTimeout(()=>{b.textContent='Αντιγραφή'},1800)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(i.value).then(ok,()=>{i.select();document.execCommand('copy');ok()})}else{i.select();document.execCommand('copy');ok()}}
+let DI;function openDet(i){DI=i;const c=CUR.cs[i],f=c.f,mx=f[0]||1,L=['Καταγεγραμμένες επισκέψεις','Ενάρξεις τεστ','Ολοκληρώσεις τεστ','Μοναδικές επαφές με email','Εγγραφές στη λίστα αναμονής'];
+ document.getElementById('detc').innerHTML='<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">'+av(c).replace('class="av"','class="av ed" title="Αλλαγή φωτογραφίας" onclick="ph.click()"')+'<h2 style="margin:0">'+nm(c)+'</h2></div><p class="hint" style="margin:2px 0 0">'+c.id+' · Ενέργειες επισκεπτών</p><p class="hint" style="margin:0">Συνολικές ενέργειες στην επιλεγμένη περίοδο.</p>'+L.map((l,j)=>'<div class="ds"><div><span>'+l+'</span><b>'+f[j]+'</b></div><div class="tr"><i style="width:'+(f[j]/mx*100)+'%"></i></div></div>').join('')+effRow(c)+(f[0]?'':'<div class="note">Οι πρώτες καταγεγραμμένες ενέργειες θα εμφανιστούν εδώ.'+(c.k?' ('+c.k+' κλικ στον σύνδεσμο, καμία επίσκεψη ακόμη.)':'')+'</div>')+'<label>Προσωπικός σύνδεσμος</label><div class="lk"><input readonly value="https://primalcore.gr/?ref='+c.id+'"><button type="button" class="soft" onclick="cpy(this)">Αντιγραφή</button><button type="button" class="soft" onclick="showQr(\''+c.id+'\')">QR</button></div><div id="qr" style="display:none;margin-top:12px;text-align:center"></div>';
+ document.getElementById('detc').insertAdjacentHTML('beforeend','<input type="file" accept="image/*" id="ph" hidden>');
+ document.getElementById('ph').onchange=function(){const fl=this.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{c.img=r.result;if(c.o)c.o.img=r.result;render();openDet(i)};r.readAsDataURL(fl)};
+ document.getElementById('cc').onchange=function(){const v=+this.value||0;c.cost=v;if(c.o)c.o.cost=v;render();openDet(i)};
+ const dl=document.getElementById('del');dl.textContent='Διαγραφή δημιουργού';delete dl.dataset.s;
+ const dlg=document.getElementById('det');if(!dlg.open)dlg.showModal();}
+function delCr(b){if(!b.dataset.s){b.dataset.s='1';b.textContent='Σίγουρα; Πάτα ξανά';setTimeout(()=>{if(b.dataset.s){delete b.dataset.s;b.textContent='Διαγραφή δημιουργού'}},3000);return}
+ const c=CUR.cs[DI],o=c.o||c;DATA.real.cs=DATA.real.cs.filter(x=>x!==o);DATA.demo.cs=DATA.demo.cs.filter(x=>x!==o);document.getElementById('det').close();render()}
+document.getElementById('crl').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('.cl');if(r)openDet(+r.dataset.i)});
+const tip=document.getElementById('tip');
+document.addEventListener('click',e=>{const b=e.target.closest('.i');if(!b){tip.style.display='none';return}
+ tip.textContent=b.dataset.t;tip.style.display='block';const r=b.getBoundingClientRect();tip.style.left=Math.min(Math.max(8,r.left-20),innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(r.bottom+8)+'px'});
+document.getElementById('tm').addEventListener('change',render);
+window.addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(render,150)});
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('fs').addEventListener('change',render);
+document.getElementById('cb').addEventListener('click',e=>{const r=e.target.closest('.tp');if(r)openDet(+r.dataset.i)});
+document.getElementById('crl').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('.cl');if(r)openDet(+r.dataset.i)}});
+document.getElementById('cp').addEventListener('click',function(){const i=document.getElementById('plink'),b=this;const ok=()=>{b.textContent='Αντιγράφηκε ✓';setTimeout(()=>{b.textContent='Αντιγραφή'},1800)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(i.value).then(ok,()=>{i.select();document.execCommand('copy');ok()})}else{i.select();document.execCommand('copy');ok()}});
+render();
+</script>
+</body>
+</html>

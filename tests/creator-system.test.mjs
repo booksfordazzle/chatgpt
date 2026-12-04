@@ -143,3 +143,21 @@ test('remembered admin login rotates the refresh cookie after the access cookie 
  assert.match(restored.headers['Set-Cookie'][0],/^__Host-pc_admin=access-two;/);
  assert.match(restored.headers['Set-Cookie'][1],/^__Host-pc_admin_refresh=refresh-two;/);
 });
+
+test('dashboard compares the immediately prior range and produces the three alerts in priority order',async()=>{
+ const {creatorAlerts,previousPeriod}=await import('../server/creators/report.mjs');
+ const report={p_from:'2026-11-05T00:00:00Z',p_to:'2026-12-05T00:00:00Z',p_model:'last',p_campaign:null};
+ assert.deepEqual(previousPeriod(report),{...report,p_from:'2026-10-06T00:00:00.000Z',p_to:report.p_from});
+ const creators=[
+  {id:'a',code:'pc001',name:'A',status:'active',created_at:'2026-11-01'},
+  {id:'b',code:'pc002',name:'B',status:'active',created_at:'2026-11-01'},
+  {id:'c',code:'pc003',name:'C',status:'active',created_at:'2026-11-01'},
+  {id:'d',code:'pc004',name:'D',status:'active',created_at:'2026-11-01'}
+ ];
+ const metrics=[{creator_id:'a',redirects:6,landings:0},{creator_id:'c',landings:50,leads:15},{creator_id:'d',landings:100,leads:5}];
+ const activity=[{creator_id:'a',last_at:'2026-12-02'},{creator_id:'b',last_at:'2026-11-25'},{creator_id:'c',last_at:'2026-12-02'},{creator_id:'d',last_at:'2026-12-02'}];
+ const alerts=creatorAlerts(creators,metrics,activity,report,Date.parse('2026-12-04'));
+ assert.deepEqual(alerts.map(({kind,code})=>[kind,code]),[['clicks','pc001'],['inactive','pc002'],['conversion','pc003']]);
+ assert.equal(alerts[1].count,9);
+ assert(!creatorAlerts(creators,metrics,null,report,Date.parse('2026-12-04')).some(alert=>alert.kind==='inactive'));
+});

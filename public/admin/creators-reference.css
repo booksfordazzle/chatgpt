@@ -87,6 +87,7 @@ svg{max-width:100%;height:auto;display:block}
 .kc b{font-size:34px;letter-spacing:-.02em;display:block;margin-top:6px}
 .kc small{display:block;font-size:12px;color:var(--mute);margin-top:2px;min-height:1.2em}
 @media(max-width:600px){.cg{grid-template-columns:1fr}.kp{grid-template-columns:1fr 1fr}}
+.wrap{display:flex;flex-direction:column}.wrap>section:nth-of-type(3){order:1}.wrap>section:nth-of-type(1),.wrap>section:nth-of-type(2),.wrap>section:nth-of-type(4){order:2}
 @media(min-width:1100px){
 .wrap{max-width:1800px;padding:20px 32px 32px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 .wrap>header{grid-column:1/-1;grid-row:1;margin:0}
@@ -98,9 +99,13 @@ svg{max-width:100%;height:auto;display:block}
 .wrap>section:nth-of-type(3){grid-column:1/8;grid-row:5}
 .wrap>section:nth-of-type(4){grid-column:8/-1;grid-row:4/span 2;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .kc b{font-size:30px}.step .n{font-size:32px}
+.wrap>section:nth-of-type(3){grid-column:1/-1;grid-row:3}
+.wrap>section:nth-of-type(1){grid-column:1/-1;grid-row:4}
+.wrap>section:nth-of-type(2){grid-column:1/8;grid-row:5}
+.wrap>section:nth-of-type(4){grid-column:8/-1;grid-row:5}
+.cg{grid-template-columns:1.7fr 1fr 1fr;gap:24px}.cg .full{grid-column:auto}
 }
 @media(max-width:600px){h1{font-size:28px}.funnel{grid-template-columns:1fr 1fr}.step::after{display:none!important}.kv{display:none}}
-
 :scope{--muted:var(--mute)}
 .wrap>header{max-width:none;padding:0;border:0}
 .wrap>header span{flex:none}
@@ -113,7 +118,7 @@ button{min-height:0}
 .dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:1800px;margin:auto;padding:16px 32px 0}
 .dashboard-heading .brand{margin-inline-end:auto}
 .wrap>header{display:none}
-#directory-view{margin:20px auto;width:min(1100px,calc(100% - 40px))}
+#directory-view{margin:20px auto;width:min(880px,calc(100% - 40px))}
 .directory-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .directory-group{margin:16px 0}
 .directory-person{width:100%;text-align:left;background:none;color:var(--ink);border-radius:14px}
@@ -128,17 +133,11 @@ button{min-height:0}
 #campaign-view .pulse-empty{color:var(--mute)}
 #campaign-view .lk label{margin:0}
 #campaign-view .lk input,#campaign-view .lk select{min-width:0}
-#campaign-view details[data-period]{display:inline-block;margin:0}
+
 #campaign-view .filters{max-width:min(100%,520px);margin-top:16px}
 #campaign-view .note ul{padding-inline-start:20px;margin-block:8px 0}
 .arrival-note{margin-top:12px}
-@media(min-width:1100px){
-  .wrap>h1,.wrap>.sub{grid-row:1}
-  .wrap>section:nth-of-type(1){grid-row:2}
-  .wrap>section:nth-of-type(2){grid-row:3}
-  .wrap>section:nth-of-type(3){grid-row:4}
-  .wrap>section:nth-of-type(4){grid-row:3/span 2}
-}
+
 @media(max-width:600px){.dashboard-heading{padding:16px 20px 0}.row .kv{display:none}.cg .ct{flex-wrap:wrap}}
 }
 body:has(#dashboard:not([hidden])) > header,
@@ -146,9 +145,41 @@ body:has(#dashboard:not([hidden])) .page-heading,
 body:has(#dashboard:not([hidden])) main > .intro{display:none}
 body:has(#dashboard:not([hidden])) main{padding:0;max-width:none}
 body:has(#dashboard:not([hidden])) main > #status.routine-status{position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip-path:inset(50%)}
-#dashboard .creator-report-row{width:100%;margin:0;text-align:left;background:none;color:var(--ink)}
+#dashboard .creator-report-row{color:var(--ink)}
 #dashboard .creator-report-row:hover{background:var(--bg)}
 #dashboard .creator-report-row .name,#dashboard .creator-report-row .meta{display:block}
 #dashboard .signal-list button,#dashboard #campaign-signals button{min-height:0;padding:2px 6px;background:none;color:var(--acc)}
 
 body:has(#dashboard:not([hidden])) main > #status:not(.routine-status){margin:12px 32px 0}
+
+#dashboard .creator-report-row:focus-visible{outline:2px solid var(--acc)}
+#dashboard .creator-report-row .name a{color:inherit}
+#dashboard .meta,#dashboard .name{display:block}
+#dashboard .chart-ranking-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#dashboard #ranking-metric,#dashboard #campaign-status{width:auto;padding:6px 10px;font-size:13px}
+#dashboard #detail,#dashboard #editor,#dashboard #link-editor{width:min(440px,92vw);margin:auto;max-height:calc(100dvh - 32px);overflow:auto}
+#dashboard dialog .edit-form{display:block}
+#dashboard dialog .actions{flex-wrap:wrap}
+#dashboard .avatar-upload{padding:0}
+#dashboard .avatar-upload.av{width:44px;height:44px}
+#dashboard .detail-heading{display:flex;align-items:center;gap:12px}
+#dashboard .detail-heading h2{margin:0}
+#dashboard .detail-merged-note{margin-top:12px}
+#dashboard .demo-note{margin:0 0 12px}
+#dashboard .i{min-height:0;padding:0}
+#dashboard .dk{margin-top:6px}
+#dashboard .more{margin-top:6px}
+#dashboard .ds .tr i{display:block}
+#dashboard .avatar-file{display:none!important}
+#dashboard .dialog-error{color:#ff3b30}
+#dashboard #detail .creator-delete{margin-right:auto}
+#dashboard #detail .link-row a{min-width:0}
+#dashboard .creator-tabs button:focus-visible,#dashboard dialog button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#dashboard #campaign-view .sub{grid-column:7/-1}
+#dashboard .dashboard-heading{grid-column:1/-1}
+#dashboard h1,#dashboard h2,#dashboard h3{font-weight:700}
+#dashboard .card,#dashboard .directory-group{margin-block-end:0}
+#dashboard .kc small span{display:inline;min-height:0;font:inherit}
+#dashboard .kc small .up{color:var(--ok)}
+#dashboard .kc small .dn2{color:#ff3b30}
+#dashboard .dialog-error:empty{display:none}

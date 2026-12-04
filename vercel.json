@@ -124,6 +124,16 @@
   ],
   "redirects": [
     {
+      "source": "/admin/campaign",
+      "destination": "/admin/creators",
+      "statusCode": 308
+    },
+    {
+      "source": "/admin/campaign.html",
+      "destination": "/admin/creators",
+      "statusCode": 308
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "statusCode": 301

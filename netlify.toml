@@ -60,6 +60,11 @@
   force = true
 [[redirects]]
   from = "/admin/campaign"
-  to = "/admin/campaign.html"
+  to = "/admin/creators"
+  status = 308
+
+[[redirects]]
+  from = "/admin/paid-campaign"
+  to = "/admin/paid-campaign.html"
   status = 200
   force = true

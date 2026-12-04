@@ -5,8 +5,10 @@ import {destinations,platforms,statuses,slugPattern,uuidPattern} from '../server
 import {createSubmissionLimiter} from '../netlify/functions/lib/request-guard.mjs';
 import {body,reply,sameOrigin,allowedRequest} from '../server/creators/http.mjs';
 import {adminCookies,clearAdminSession,resolveAdminSession} from '../server/creators/admin-session.mjs';
+import {creatorAlerts,previousPeriod} from '../server/creators/report.mjs';
+import {creatorAvatar} from '../server/creators/avatar.mjs';
 const pick=(data,keys)=>Object.fromEntries(keys.filter(k=>data[k]!==undefined).map(k=>[k,data[k]]));
-function validateCreator(d){if(!Object.keys(d).every(k=>['name','instagram','email','platform','city','status','notes','commission_bps','discount_code','discount_percent'].includes(k)))throw Error('invalid');for(const[k,max]of Object.entries({name:120,instagram:80,email:254,city:100,notes:4000,discount_code:40}))if(d[k]!==undefined&&(typeof d[k]!=='string'||d[k].length>max||(k==='notes'?/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/:/[\x00-\x1f\x7f]/).test(d[k])||k==='name'&&!d[k].trim()))throw Error('invalid');if(d.email&&!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(d.email))throw Error('invalid');if(d.status&&!statuses.includes(d.status)||d.platform&&!platforms.includes(d.platform))throw Error('invalid');for(const[k,max]of Object.entries({commission_bps:10000,discount_percent:100}))if(d[k]!==undefined&&d[k]!==null&&(!Number.isInteger(d[k])||d[k]<0||d[k]>max))throw Error('invalid');return d;}
+function validateCreator(d){if(!Object.keys(d).every(k=>['name','instagram','email','platform','city','status','notes','commission_bps','discount_code','discount_percent','cost'].includes(k)))throw Error('invalid');for(const[k,max]of Object.entries({name:120,instagram:80,email:254,city:100,notes:4000,discount_code:40}))if(d[k]!==undefined&&(typeof d[k]!=='string'||d[k].length>max||(k==='notes'?/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/:/[\x00-\x1f\x7f]/).test(d[k])||k==='name'&&!d[k].trim()))throw Error('invalid');if(d.email&&!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(d.email))throw Error('invalid');if(d.status&&!statuses.includes(d.status)||d.platform&&!platforms.includes(d.platform))throw Error('invalid');for(const[k,max]of Object.entries({commission_bps:10000,discount_percent:100}))if(d[k]!==undefined&&d[k]!==null&&(!Number.isInteger(d[k])||d[k]<0||d[k]>max))throw Error('invalid');if(d.cost!=null&&(typeof d.cost!=='number'||!Number.isFinite(d.cost)||d.cost<0||d.cost>1000000))throw Error('invalid');return d;}
 function validateLink(d){if(!Object.keys(d).every(k=>['creator_id','placement','campaign','platform','content','destination','enabled'].includes(k))||!uuidPattern.test(d.creator_id)||!slugPattern.test(d.placement)||!slugPattern.test(d.campaign)||!platforms.includes(d.platform)||!Object.hasOwn(destinations,d.destination)||typeof d.enabled!=='boolean'||!/^[a-z0-9][a-z0-9_-]{0,95}$/.test(d.content))throw Error('invalid');return d;}
 export function createAdminHandler(options={}){const loginLimit=createSubmissionLimiter({emailLimit:5,ipLimit:20}),resetLimit=createSubmissionLimiter({emailLimit:3,ipLimit:10}),verifyLimit=createSubmissionLimiter({emailLimit:5,ipLimit:15});return async(req,res)=>{
  res.setHeader('X-Robots-Tag','noindex, nofollow');
@@ -57,19 +59,44 @@ export function createAdminHandler(options={}){const loginLimit=createSubmission
   if(!['owner','manager','viewer'].includes(role))return reply(res,403,{ok:false});
   if(session.cookies)res.setHeader('Set-Cookie',session.cookies);
   if(req.method==='GET'){
+   const avatarId=u.searchParams.get('avatar');
+   if(avatarId!==null){
+    if(!uuidPattern.test(avatarId))return reply(res,400,{ok:false});
+    const rows=await db.request('/rest/v1/creators?select=avatar_url&id=eq.'+avatarId+'&deleted_at=is.null&limit=1',{token});
+    if(!rows[0]?.avatar_url)return reply(res,404,{ok:false});
+    const image=await db.avatar(avatarId);
+    res.statusCode=200;
+    res.setHeader('Content-Type','image/webp');
+    res.setHeader('Cache-Control','private, no-store');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    return res.end(image);
+   }
    const from=u.searchParams.get('from')||new Date(Date.now()-29*86400000).toISOString().slice(0,10),to=u.searchParams.get('to')||new Date().toISOString().slice(0,10),campaign=u.searchParams.get('campaign')||null,model=u.searchParams.get('model')||'last';
    if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||!Number.isFinite(Date.parse(from))||!Number.isFinite(Date.parse(to))||Date.parse(to)<Date.parse(from)||Date.parse(to)-Date.parse(from)>366*86400000||campaign&&!slugPattern.test(campaign)||!['first','last'].includes(model))return reply(res,400,{ok:false});
    const report={p_from:from+'T00:00:00Z',p_to:new Date(Date.parse(to)+86400000).toISOString(),p_campaign:campaign,p_model:model};
-   const [creators,links,metrics,landingSeries]=await Promise.all([
+   const [creators,links,metrics,landingSeries,previousMetrics,activity]=await Promise.all([
     db.listAll('creators',token),db.listAll('creator_links',token),
     db.rpc('creator_performance',report),
-    db.rpc('creator_landing_series',report).catch(()=>null)
+    db.rpc('creator_landing_series',report).catch(()=>null),
+    db.rpc('creator_performance',previousPeriod(report)),
+    db.rpc('creator_last_activity',{p_to:report.p_to,p_campaign:campaign,p_model:model}).catch(()=>null)
    ]);
    const visible=creators.filter(creator=>!creator.deleted_at),ids=new Set(visible.map(creator=>creator.id));
-   return reply(res,200,{ok:true,role,creators:visible,links:links.filter(link=>ids.has(link.creator_id)),metrics,landingSeries,destinations,platforms,statuses});
+   return reply(res,200,{ok:true,role,creators:visible,links:links.filter(link=>ids.has(link.creator_id)),metrics,landingSeries,previousMetrics,alerts:creatorAlerts(visible,metrics,activity,report),destinations,platforms,statuses});
   }
   if(!['owner','manager'].includes(role))return reply(res,403,{ok:false});
-  const d=req.creatorBody||await body(req,16384);
+  const d=req.creatorBody||await body(req,90000);
+  if(req.method==='PATCH'&&d.entity==='avatar'){
+   if(!uuidPattern.test(d.id)||Object.keys(d).some(k=>!['entity','id','image'].includes(k))||!allowedRequest(req))return reply(res,400,{ok:false});
+   const image=creatorAvatar(d.image);
+   if(!image)return reply(res,400,{ok:false});
+   const path='/rest/v1/creators?id=eq.'+d.id+'&deleted_at=is.null';
+   const existing=await db.request(path+'&select=id',{token});
+   if(!existing[0])return reply(res,404,{ok:false});
+   await db.avatar(d.id,image);
+   const [record]=await db.request(path,{method:'PATCH',token,body:{avatar_url:'/api/creator-admin?avatar='+d.id}});
+   return record?reply(res,200,{ok:true,record}):reply(res,404,{ok:false});
+  }
   if(req.method==='DELETE'){
    if(d.entity!=='creator'||!uuidPattern.test(d.id)||Object.keys(d).some(k=>!['entity','id'].includes(k)))return reply(res,400,{ok:false});
    const rows=await db.request('/rest/v1/creators?id=eq.'+d.id+'&deleted_at=is.null',{method:'PATCH',token,body:{deleted_at:new Date().toISOString(),status:'inactive'}});
