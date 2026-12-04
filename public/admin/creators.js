@@ -1,4 +1,5 @@
 import {creatorDemo} from './creator-demo.js';
+import {mountCreatorPartners} from './creator-partners.js';
 (() => {
  const $=selector=>document.querySelector(selector);let data=null,selected=null,metricTotals=new Map(),appliedFilters=null;
  const fields=['redirects','previews','landings','quiz_starts','quiz_completions','leads','surveys','signups'];
@@ -12,7 +13,7 @@ import {creatorDemo} from './creator-demo.js';
   status.textContent=text;
   status.classList.toggle('routine-status',['Φόρτωση…','Τα στοιχεία ενημερώθηκαν.'].includes(text));
  }
- async function api(method='GET',payload){const query=new URLSearchParams(new FormData($('#filters')));const r=await fetch('/api/creator-admin'+(method==='GET'?'?'+query:''),{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});const result=await r.json();if(!r.ok||!result.ok){if(r.status===401){$('#login-panel').hidden=false;$('#dashboard').hidden=true;$('#logout').hidden=true;$('#new-creator').hidden=true;}throw Error(r.status===429?'Πολλές προσπάθειες. Περίμενε '+Math.max(1,Math.ceil(Number(r.headers.get('Retry-After')||600)/60))+' λεπτά πριν δοκιμάσεις ξανά.':r.status===403?'Απαιτούνται δικαιώματα διαχειριστή.':r.status===400?'Έλεγξε τα στοιχεία της φόρμας.':r.status===401?(payload?.action==='finish_reset'?'Ο κωδικός επαναφοράς είναι λάθος ή έχει λήξει. Ζήτησε νέο κωδικό.':payload?.action==='login'?'Το email ή ο κωδικός δεν έγινε δεκτός. Επίλεξε «Ξέχασες τον κωδικό;» αν χρειάζεται.':'Συνδέσου για να συνεχίσεις.'):'Το αίτημα δεν επιβεβαιώθηκε. Έλεγξε τη σύνδεση της υπηρεσίας ή δοκίμασε αργότερα.');}return result;}
+ async function api(method='GET',payload){const query=new URLSearchParams(new FormData($('#filters')));const r=await fetch('/api/creator-admin'+(method==='GET'?'?'+query:''),{method,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});const result=await r.json();if(!r.ok||!result.ok){if(r.status===401){$('#login-panel').hidden=false;$('#dashboard').hidden=true;$('#logout').hidden=true;$('#new-creator').hidden=true;}throw Error(r.status===429?'Πολλές προσπάθειες. Περίμενε '+Math.max(1,Math.ceil(Number(r.headers.get('Retry-After')||600)/60))+' λεπτά πριν δοκιμάσεις ξανά.':r.status===403?'Απαιτούνται δικαιώματα διαχειριστή.':r.status===409?'Η εγγραφή άλλαξε. Ανανέωσε τη σελίδα και δοκίμασε ξανά.':r.status===400?'Έλεγξε τα στοιχεία της φόρμας.':r.status===401?(payload?.action==='finish_reset'?'Ο κωδικός επαναφοράς είναι λάθος ή έχει λήξει. Ζήτησε νέο κωδικό.':payload?.action==='login'?'Το email ή ο κωδικός δεν έγινε δεκτός. Επίλεξε «Ξέχασες τον κωδικό;» αν χρειάζεται.':'Συνδέσου για να συνεχίσεις.'):'Το αίτημα δεν επιβεβαιώθηκε. Έλεγξε τη σύνδεση της υπηρεσίας ή δοκίμασε αργότερα.');}return result;}
  const metrics=creator=>metricTotals.get(creator.id)||Object.fromEntries(fields.map(k=>[k,0]));
  function rows(){return data.creators.map(creator=>({...creator,...metrics(creator)})).sort((a,b)=>a.name.localeCompare(b.name,'el'));}
  const rate=(value,denominator)=>denominator?((100*value/denominator).toFixed(1).replace('.',',')+'%'):'—';
@@ -32,13 +33,12 @@ import {creatorDemo} from './creator-demo.js';
   return label;
  }
  function selectView(campaign){
-  const card=$('#creators-card');
-  (campaign?$('#campaign-view'):$('#directory-view')).append(card);
   $('#directory-view').hidden=campaign;
   $('#campaign-view').hidden=!campaign;
   $('#directory-tab').setAttribute('aria-pressed',String(!campaign));
   $('#campaign-tab').setAttribute('aria-pressed',String(campaign));
   if(campaign&&data)drawTrend();
+  if(!campaign&&data)renderPartners(data.creators,canWrite());
  }
  function drawSignals(){
   const target=$('#campaign-signals');
@@ -198,6 +198,7 @@ import {creatorDemo} from './creator-demo.js';
   });
   $('#ce').textContent=data.demo?'Ενδεικτικά δεδομένα.':'';
   drawReports(sums);drawSignals();
+  if(!$('#directory-view').hidden)renderPartners(data.creators,canWrite());
   const headings=$('#columns'),body=$('#rows'),heading=node('tr');
   for(const name of ['Δημιουργός','Κλικ','Bots','Επισκέψεις','Ενάρξεις','Ολοκληρώσεις','Email','Έρευνα','Λίστα','Κόστος €','€ / email']){
    const column=node('th',name);column.scope='col';heading.append(column);
@@ -398,6 +399,16 @@ import {creatorDemo} from './creator-demo.js';
  $('#recovery-finish').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.elements.password.value!==f.elements.confirmation.value){say('Οι νέοι κωδικοί δεν ταιριάζουν.');return;}const button=e.submitter;button.disabled=true;try{await api('POST',{action:'finish_reset',email:f.elements.email.value,code:f.elements.code.value,password:f.elements.password.value});f.reset();f.hidden=true;$('#recovery-panel').hidden=true;$('#login').reset();say('Ο κωδικός ενημερώθηκε. Συνδέσου με τον νέο σου κωδικό.');$('#login').elements.email.focus();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#login').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await api('POST',{action:'login',email:e.target.elements.email.value.trim(),password:e.target.elements.password.value,remember:e.target.elements.remember.checked});e.target.reset();await load();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#logout').onclick=async()=>{try{await api('POST',{action:'logout'});}catch{}data=null;selected=null;$('#dashboard').hidden=true;$('#login-panel').hidden=false;$('#logout').hidden=true;$('#new-creator').hidden=true;say('Αποσυνδέθηκες.');};
+ const renderPartners=mountCreatorPartners($('#directory-view'),{
+  edit:code=>openDetail(code),
+  add:()=>editCreator(),
+  update:async(id,field,value)=>{
+   const response=await api('PATCH',{entity:'outreach',id,field,value});
+   const index=data.creators.findIndex(creator=>creator.id===id);
+   if(index!==-1)data.creators[index]=response.record;
+   return response.record;
+  }
+ });
  $('#dashboard-help').onclick=()=>$('#dashboard-help-dialog').showModal();
  $('#close-help').onclick=()=>$('#dashboard-help-dialog').close();
  $('#campaign-search').oninput=$('#campaign-status').onchange=()=>{expanded=false;drawCampaignCreators();};

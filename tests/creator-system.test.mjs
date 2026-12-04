@@ -161,3 +161,27 @@ test('dashboard compares the immediately prior range and produces the three aler
  assert.equal(alerts[1].count,9);
  assert(!creatorAlerts(creators,metrics,null,report,Date.parse('2026-12-04')).some(alert=>alert.kind==='inactive'));
 });
+
+test('directory edits preserve campaign status and reject a stale outreach edit',async()=>{
+ const base=fixture(),id=link.creator_id,updated='2026-12-04T08:20:00+00:00';
+ let conflict=false,patch;
+ const h=createAdminHandler({...base,fetchImpl:async(url,init)=>{
+  if(url.includes('/creators?id=')){
+   if(init.method==='GET')return Response.json([{partner_record:{niche:'Skin',status:'Not contacted'},updated_at:updated}]);
+   assert.equal(new URL(url).searchParams.get('updated_at'),'eq.'+updated);
+   assert.equal(init.headers.Authorization,'Bearer provider-token');
+   patch=JSON.parse(init.body);
+   return Response.json(conflict?[]:[{id,status:'active',...patch}]);
+  }
+  return base.fetchImpl(url,init);
+ }});
+ const headers={cookie:'__Host-pc_admin=provider-token'};
+ const data={entity:'outreach',id,field:'status',value:'Follow-up'};
+ const result=await call(h,{method:'PATCH',data,headers});
+ assert.equal(result.statusCode,200);
+ assert.equal(result.data.record.status,'active');
+ assert.deepEqual(patch,{partner_record:{niche:'Skin',status:'Follow-up'}});
+ conflict=true;
+ assert.equal((await call(h,{method:'PATCH',data,headers})).statusCode,409);
+ assert.equal((await call(h,{method:'PATCH',data:{...data,field:'followup',value:'2026-02-31'},headers})).statusCode,400);
+});

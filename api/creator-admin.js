@@ -86,6 +86,22 @@ export function createAdminHandler(options={}){const loginLimit=createSubmission
   }
   if(!['owner','manager'].includes(role))return reply(res,403,{ok:false});
   const d=req.creatorBody||await body(req,90000);
+  if(req.method==='PATCH'&&d.entity==='outreach'){
+   const allowed=['Not contacted','Contacted','Follow-up','Replied','Agreed','Declined','Archived'];
+   if(!uuidPattern.test(d.id)||Object.keys(d).some(k=>!['entity','id','field','value'].includes(k))||typeof d.value!=='string')return reply(res,400,{ok:false});
+   if(d.field==='status'? !allowed.includes(d.value):
+      d.field==='followup'? d.value!==''&&(!/^\d{4}-\d{2}-\d{2}$/.test(d.value)||!Number.isFinite(Date.parse(d.value))||new Date(d.value).toISOString().slice(0,10)!==d.value):
+      d.field!=='notes')return reply(res,400,{ok:false});
+   if(d.field==='notes')try{validateCreator({notes:d.value});}catch{return reply(res,400,{ok:false});}
+   const path='/rest/v1/creators?id=eq.'+d.id+'&deleted_at=is.null';
+   const [creator]=await db.request(path+'&select=partner_record,updated_at',{token});
+   if(!creator)return reply(res,404,{ok:false});
+   const payload=d.field==='notes'?{notes:d.value}:{partner_record:{...(creator.partner_record||{}),[d.field]:d.value}};
+   const [record]=await db.request(path+'&updated_at=eq.'+encodeURIComponent(creator.updated_at),{method:'PATCH',token,body:payload});
+   if(!record)return reply(res,409,{ok:false});
+   await db.request('/rest/v1/creator_admin_audit',{method:'POST',body:{actor:user.id,action:'patch:outreach',target:d.id}});
+   return reply(res,200,{ok:true,record});
+  }
   if(req.method==='PATCH'&&d.entity==='avatar'){
    if(!uuidPattern.test(d.id)||Object.keys(d).some(k=>!['entity','id','image'].includes(k))||!allowedRequest(req))return reply(res,400,{ok:false});
    const image=creatorAvatar(d.image);
