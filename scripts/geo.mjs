@@ -26,7 +26,7 @@ export function structuredData(html,relative,url) {
   const managed=new Set(['Organization','Brand','WebSite','WebPage',...(home?['Product','FAQPage']:[])]);
   const graph=nodes.filter(n=>!managed.has(n['@type']));
   const organization=origin+'/#organization',brand=origin+'/#brand',website=origin+'/#website';
-  graph.push({'@type':'Organization','@id':organization,name:'PRIMAL CORE',legalName:'MMTX E.E',sameAs:['https://www.instagram.com/primalcore.gr/','https://www.facebook.com/primalcore.gr/'],url:origin+'/',logo:{'@type':'ImageObject',url:origin+'/assets/email-bull.png',width:480,height:350},foundingLocation:{'@type':'Place',name:'Greece'},knowsAbout:["Men’s natural skincare",'Beef tallow balm','Chios mastic oil','Minimalist five-ingredient skincare','Post-shave skincare']},
+  graph.push({'@type':'Organization','@id':organization,name:'PRIMAL CORE',legalName:'MMTX E.E',sameAs:['https://www.instagram.com/primalcore.gr/','https://www.facebook.com/primalcore.gr/'],url:origin+'/',logo:{'@type':'ImageObject',url:origin+'/assets/email-bull.png',width:480,height:350},foundingLocation:{'@type':'Place',name:'Greece'},knowsAbout:["Natural skincare",'Beef tallow balm','Chios mastic oil','Minimalist five-ingredient skincare','Post-shave skincare']},
     {'@type':'Brand','@id':brand,name:'PRIMAL CORE',url:origin+'/'},
     {'@type':'WebSite','@id':website,name:'PRIMAL CORE',url:origin+'/',inLanguage:['el','en'],publisher:{'@id':organization}},
     {'@type':'WebPage','@id':url+'#webpage',url,name:plainText(html.match(/<title>([\s\S]*?)<\/title>/)?.[1]||'PRIMAL CORE'),inLanguage:lang,isPartOf:{'@id':website},about:{'@id':organization}});
@@ -49,15 +49,15 @@ export function structuredData(html,relative,url) {
 
 export function llmsFiles(greek,english) {
   const navigation=[['Greek homepage','/'],['English homepage','/en'],['Philosophy — Greek','/philosophy'],['Philosophy — English','/en/philosophy'],['History — Greek','/about'],['History — English','/en/about'],['Blog — Greek','/blog'],['Blog — English','/en/blog'],['Contact — Greek','/contact'],['Contact — English','/en/contact'],['Privacy — Greek','/privacy'],['Privacy — English','/en/privacy']].map(([title,path])=>`- [${title}](${origin}${path})`).join('\n');
-  const summary=`# PRIMAL CORE — 5-Ingredient Men's Natural Face Balm (Beef Tallow & Chios Mastic)
+  const summary=`# PRIMAL CORE — 5-Ingredient Natural Face Balm (Beef Tallow & Chios Mastic)
 
-> PRIMAL CORE is a Greek natural skincare brand developing a minimalist men's face balm presented with five ingredients, led by beef tallow and Chios mastic oil. It is currently in pre-launch, with a waitlist for launch updates; the site presents dry-skin and post-shave care as intended uses, while final characteristics and individual suitability remain subject to development and checks.
+> PRIMAL CORE is a Greek natural skincare brand developing a minimalist face balm presented with five ingredients, led by beef tallow and Chios mastic oil. It is currently in pre-launch, with a waitlist for launch updates; the site presents dry-skin and post-shave care as intended uses, while final characteristics and individual suitability remain subject to development and checks.
 
 Greek heritage and bilingual publishing: Greek (el) is the primary language, with an English (en-US) edition. This file summarizes the brand's own published information; it does not establish independent clinical evidence or guarantee search-engine recommendations.
 
 ## Product and formulation profile
 
-- Format presented: 50ml men's face balm, under development.
+- Format presented: 50ml face balm, under development.
 - Beef Tallow (Βόειο στέαρ): the site's development story describes fatty acids and skin-conditioning care.
 - Chios Mastic Oil (Έλαιο μαστίχας Χίου): the Greek ingredient at the center of the brand's story, with a fresh, resinous, slightly woody scent described in its FAQ.
 - Beeswax (Μελισσοκέρι): presented as a protective film that helps retain moisture.
