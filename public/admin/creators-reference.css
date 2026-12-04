@@ -183,3 +183,56 @@ body:has(#dashboard:not([hidden])) main > #status:not(.routine-status){margin:12
 #dashboard .kc small .up{color:var(--ok)}
 #dashboard .kc small .dn2{color:#ff3b30}
 #dashboard .dialog-error:empty{display:none}
+
+#dashboard #creators-card {
+  container: creator-list / inline-size;
+  --creator-metric-width: 62px;
+  --creator-status-width: 124px;
+}
+#dashboard .creator-list-columns,
+#dashboard #crl .creator-report-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) calc(2 * var(--creator-metric-width)) var(--creator-status-width);
+  gap: 10px;
+  align-items: center;
+  padding-inline: 8px;
+}
+#dashboard .creator-list-columns {
+  margin-top: 12px;
+  padding-block: 4px 8px;
+  color: var(--mute);
+  font-size: 12px;
+}
+#dashboard .creator-list-columns > :first-child { grid-column: span 2; }
+#dashboard .creator-list-columns > :last-child { text-align: right; }
+#dashboard .creator-list-metrics,
+#dashboard #crl .kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#dashboard #crl .creator-report-row {
+  padding-block: 8px;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+#dashboard #crl .creator-report-row:hover { border-radius: 8px; }
+#dashboard #crl .creator-report-row .av { width: 36px; height: 36px; }
+#dashboard #crl .kv b { font-size: 15px; line-height: 1.25; }
+#dashboard #crl .creator-zero b { color: var(--mute); font-weight: 500; }
+#dashboard #crl .badge { justify-self: end; max-width: 100%; text-align: center; padding-inline: 9px; font-size: 12px; }
+@container creator-list (max-width: 390px) {
+  #dashboard .creator-list-columns,
+  #dashboard #crl .creator-report-row {
+    grid-template-columns: 32px minmax(0, 1fr) max-content;
+    gap: 8px;
+    padding-inline: 4px;
+  }
+  #dashboard .creator-list-columns .creator-list-metrics,
+  #dashboard #crl .kv { display: none; }
+  #dashboard #crl .creator-report-row .av { width: 32px; height: 32px; }
+  #dashboard #crl .badge { max-width: 100px; }
+}

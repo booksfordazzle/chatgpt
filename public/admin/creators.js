@@ -92,7 +92,10 @@ import {creatorDemo} from './creator-demo.js';
    const old=prior(creator);
    for(const [index,[key,label]] of [['landings','επισκέψεις'],['leads','email']].entries()){
     const cell=node('div');
-    cell.append(node('b',count(creator[key])),node('span',label));
+    const value=node('b',count(creator[key]));
+    value.setAttribute('aria-label',label+': '+count(creator[key]));
+    if(!creator[key])cell.classList.add('creator-zero');
+    cell.append(value);
     const delta=deltaText(creator[key],old[key],creator.demoDelta?.[index]);
     if(delta)cell.append(delta);
     values.append(cell);
@@ -100,6 +103,7 @@ import {creatorDemo} from './creator-demo.js';
    item.append(avatar(creator),identity,values,badge);
    target.append(item);
   }
+  $('.creator-list-columns').hidden=!all.length;
   const more=$('#expand-creators');
   more.hidden=all.length<=8;
   more.textContent=expanded?'Δες λιγότερους':'Δες όλους ('+all.length+')';
