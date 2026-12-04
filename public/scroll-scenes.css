@@ -176,9 +176,24 @@
   }
 }
 
-.history-compact #history-label .chapter-image {
-  filter: grayscale(1);
-  object-fit: contain;
+.story-alternating .scroll-chapter .chapter-image {
+  filter: brightness(1.3);
+}
+.story-alternating #history-label .chapter-image {
+  aspect-ratio: auto;
+  background: transparent;
+  filter: brightness(1.12);
+}
+@media (min-width: 761px) {
+  .story-alternating .scroll-chapter:nth-of-type(even) .chapter-frame {
+    grid-template-columns: clamp(220px, 30vw, 350px) minmax(0, 1fr);
+  }
+  .story-alternating .scroll-chapter:nth-of-type(even) .chapter-content {
+    grid-column: 2;
+  }
+  .story-alternating .scroll-chapter:nth-of-type(even) :is(.chapter-image, .story-product-action) {
+    grid-column: 1;
+  }
 }
 .history-compact .chapter-body h1,
 .history-compact .chapter-body h2 {

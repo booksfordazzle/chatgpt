@@ -14,3 +14,5 @@ body{font-variant-numeric:tabular-nums}header{padding-block:20px}header img{widt
 .creator-delete{background:#a5202b;border-color:#a5202b;color:#fff}
 .creator-delete:hover:enabled{background:#861b24;border-color:#861b24}
 #detail dd{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+#forgot-password{margin-block-start:20px}
