@@ -1,0 +1,60 @@
+/* Philosophy only: separate reading from photography, with a pause between chapters. */
+.philosophy-page {
+ --philosophy-chapter-gap:clamp(96px,12vw,192px);
+ --philosophy-column-gap:clamp(48px,7vw,112px);
+}
+.philosophy-page .story-scene + .story-scene {margin-top:var(--philosophy-chapter-gap)}
+.philosophy-page .scroll-chapter .chapter-frame {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:center;gap:var(--philosophy-column-gap);
+ padding:clamp(64px,7vw,112px) var(--page-gutter);
+}
+.philosophy-page .scroll-chapter .chapter-content {
+ grid-row:1;width:100%;max-width:none;min-height:0;height:auto;
+ margin:0;padding:0;align-items:flex-start;
+}
+.philosophy-page .origin-copy {grid-column:1}
+.philosophy-page .manifesto-copy {grid-column:2}
+.philosophy-page .scroll-chapter .chapter-image {
+ position:relative;inset:auto;grid-row:1;width:100%;height:auto;
+ aspect-ratio:4/3;object-fit:cover;border-radius:14px;
+ transform:none;clip-path:none;will-change:auto;
+}
+.philosophy-page .origin-image {grid-column:2;object-position:72% center}
+.philosophy-page .manifesto-image {grid-column:1;object-position:75% center}
+.philosophy-page .scroll-chapter .chapter-veil {display:none}
+.philosophy-page .scroll-chapter .chapter-content :is(h1,h2,.chapter-title) {
+ width:100%;max-width:16ch;margin:0;line-height:1.12;text-wrap:balance;
+}
+.philosophy-page .scroll-chapter .chapter-body {
+ width:100%;max-width:45ch;margin-top:var(--heading-content-gap);
+ font-size:clamp(17px,1.4vw,20px);line-height:1.75;
+}
+.philosophy-page .scroll-chapter .chapter-body p + p {margin-top:32px}
+.philosophy-page .subtraction-frame {padding-block:112px}
+.philosophy-page:not(.has-story-motion) .complexity-copy {max-width:44ch}
+.philosophy-page:not(.has-story-motion) .essence-lockup {margin-top:112px;max-width:44ch}
+.philosophy-page .scene-navigation a {min-height:44px}
+@media(max-width:900px) {
+ .philosophy-page {--philosophy-chapter-gap:96px;--philosophy-column-gap:var(--heading-film-gap,48px)}
+ .philosophy-page .scroll-chapter .chapter-frame {
+  grid-template-columns:minmax(0,1fr);padding-block:64px;min-height:0;
+ }
+ .philosophy-page .scroll-chapter .chapter-content,
+ .philosophy-page .scroll-chapter .chapter-image {grid-column:1}
+ .philosophy-page .origin-copy {grid-row:1}
+ .philosophy-page .origin-scene .chapter-image {grid-row:2}
+ .philosophy-page .manifesto-image {grid-row:1}
+ .philosophy-page .manifesto-scene .chapter-content {grid-row:2}
+ .philosophy-page .scroll-chapter .chapter-content :is(h1,h2,.chapter-title) {max-width:20ch}
+ .philosophy-page .scroll-chapter .chapter-body {max-width:48ch}
+ .philosophy-page .subtraction-frame {padding:80px var(--page-gutter)}
+ .philosophy-page:not(.has-story-motion) .essence-lockup {margin-top:80px}
+}
+/* A stacked image and copy need natural scrolling, including landscape screens. */
+@media(max-width:900px),(max-height:700px) {
+ .philosophy-page .scroll-chapter.is-scroll-chapter {height:auto}
+ .philosophy-page .is-scroll-chapter .chapter-frame {position:relative;top:auto;height:auto}
+ .philosophy-page .is-scroll-chapter .chapter-body,
+ .philosophy-page .is-scroll-chapter .chapter-content :is(h1,h2,.chapter-title) {transform:none;opacity:1}
+}
