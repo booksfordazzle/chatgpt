@@ -23,3 +23,6 @@ html .hero-autoplay.is-hero-static .hero-sticky{height:auto;min-height:calc(var(
   /* Align with the consent text after the checkbox, gap, and label padding. */
   .hero-autoplay .hero-signup #hero-waitlist-title{padding-inline-start:calc(20px + 12px + 8px);text-align:start}
 }
+
+/* Keep the poster-backed video visible so inline autoplay can start. */
+.hero-autoplay .hero-video.has-hero-source{opacity:1}

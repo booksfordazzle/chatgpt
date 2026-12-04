@@ -139,7 +139,7 @@ if (film) {
     film.pause(); film.defaultMuted = true; film.muted = true; film.playsInline = true;
     film.loop = true; film.autoplay = !reduced.matches && !userPaused; film.controls = false;
     captureViewport();
-    if (reduced.matches) { film.classList.remove('is-ready'); syncToggle(); return; }
+    if (reduced.matches) { film.classList.remove('has-hero-source', 'is-ready'); syncToggle(); return; }
     const mp4 = desktop.matches ? film.dataset.desktopSrc : film.dataset.mobileSrc;
     const webm = desktop.matches ? film.dataset.desktopWebmSrc : film.dataset.mobileWebmSrc;
     const supportsWebm = Boolean(webm && film.canPlayType('video/webm; codecs="vp9"'));
@@ -147,6 +147,7 @@ if (film) {
     alternateSource = source === mp4 && supportsWebm ? webm : null;
     film.poster = desktop.matches ? film.dataset.desktopPoster : film.dataset.mobilePoster;
     if (film.getAttribute('src') !== source) { film.classList.remove('is-ready'); film.src = source; film.preload = 'auto'; film.load(); }
+    film.classList.add('has-hero-source');
     playHero(); syncToggle();
   }
   film.addEventListener('playing', () => {
@@ -161,6 +162,8 @@ if (film) {
       const source = alternateSource; alternateSource = null;
       generation++; playPending = false;
       film.src = source; film.load(); playHero();
+    } else {
+      film.classList.remove('has-hero-source');
     }
     syncToggle();
   });

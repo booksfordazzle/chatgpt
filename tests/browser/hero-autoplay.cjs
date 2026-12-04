@@ -51,6 +51,7 @@ async function state(page){
   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:844}});const page=await context.newPage();
   await page.addInitScript(()=>{window.allowHeroPlayback=false;const autoplay=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'autoplay');Object.defineProperty(HTMLMediaElement.prototype,'autoplay',{get:autoplay.get,set(value){autoplay.set.call(this,this.hasAttribute('data-film')&&!window.allowHeroPlayback?false:value)}});const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){return this.hasAttribute('data-film')&&!window.allowHeroPlayback?Promise.reject(new DOMException('blocked','NotAllowedError')):play.call(this)}});
   await page.goto(base);assert.equal((await state(page)).signup,1);
+  assert.equal(await page.locator('[data-film]').evaluate(v=>getComputedStyle(v).opacity),'1','The poster-backed video must be visible before playback');
   if(preserveInput){await page.locator('.hero-signup [name=email]').fill('preserve@example.invalid')}
   await page.evaluate(()=>window.allowHeroPlayback=true);await page.locator('[data-hero-toggle]').click();
   await page.waitForFunction(()=>!document.querySelector('[data-film]').paused);
