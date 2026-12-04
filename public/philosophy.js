@@ -14,7 +14,7 @@
    const progress=clamp((innerHeight-rect.top)/(innerHeight+rect.height)),withdrawal=clamp((progress-.58)/.32);
    scene.querySelectorAll('.effect-sprite').forEach((sprite,index)=>{
     // Reuse the earlier staggered assembly and outward withdrawal, with no pinned runway.
-    const appearance=clamp((progress-.06-index*.018)/.16),x=parseFloat(sprite.style.getPropertyValue('--sprite-x')),y=parseFloat(sprite.style.getPropertyValue('--sprite-y'));
+    const appearance=clamp((progress-.06-index*.018)/.16),pose=getComputedStyle(sprite),x=parseFloat(pose.getPropertyValue('--sprite-x')),y=parseFloat(pose.getPropertyValue('--sprite-y'));
     sprite.style.setProperty('--effect-x',((x-50)*(withdrawal*5-(1-appearance)*1.8)).toFixed(2)+'px');
     sprite.style.setProperty('--effect-y',((y-50)*(withdrawal*4-(1-appearance)*1.4)).toFixed(2)+'px');
     sprite.style.setProperty('--effect-scale',(.6+appearance*.4).toFixed(3));

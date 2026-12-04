@@ -38,3 +38,13 @@
 .philosophy-page .tin-screen .effect-sprite:nth-child(odd) {left:15%}
 .philosophy-page .tin-screen .effect-sprite:nth-child(even) {left:85%}
 @media(max-width:900px){.philosophy-page .tin-screen .effect-copy{max-width:34ch}}
+
+/* Authored sprite poses live in external CSS for the deployment CSP. */
+.philosophy-page .effect-sprite:nth-child(1){--sprite-x:8%;--sprite-y:16%;--sprite-turn:-18deg;--sprite-scale:1}
+.philosophy-page .effect-sprite:nth-child(2){--sprite-x:92%;--sprite-y:18%;--sprite-turn:17deg;--sprite-scale:0.92}
+.philosophy-page .effect-sprite:nth-child(3){--sprite-x:12%;--sprite-y:82%;--sprite-turn:14deg;--sprite-scale:0.9}
+.philosophy-page .effect-sprite:nth-child(4){--sprite-x:88%;--sprite-y:82%;--sprite-turn:-16deg;--sprite-scale:1}
+.philosophy-page .effect-sprite:nth-child(5){--sprite-x:3%;--sprite-y:48%;--sprite-turn:-10deg;--sprite-scale:0.8}
+.philosophy-page .effect-sprite:nth-child(6){--sprite-x:97%;--sprite-y:52%;--sprite-turn:12deg;--sprite-scale:0.85}
+.philosophy-page .effect-sprite:nth-child(7){--sprite-x:30%;--sprite-y:5%;--sprite-turn:-8deg;--sprite-scale:0.7}
+.philosophy-page .effect-sprite:nth-child(8){--sprite-x:70%;--sprite-y:95%;--sprite-turn:9deg;--sprite-scale:0.75}
