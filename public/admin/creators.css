@@ -16,3 +16,45 @@ body{font-variant-numeric:tabular-nums}header{padding-block:20px}header img{widt
 #detail dd{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 
 #forgot-password{margin-block-start:20px}
+
+/* The campaign and outreach views use the supplied compact dashboard palette. */
+#dashboard{--dash-surface:#1c1c1e;--dash-ground:#101012;--dash-line:#38383d;--dash-blue:#2997ff;--dash-copy:#f5f5f7;--dash-muted:#b1b1b8;color:var(--dash-copy)}
+#dashboard .note{color:var(--dash-muted)}
+.creator-tabs{display:flex;flex-wrap:wrap;gap:10px;padding-block:0 16px}
+.creator-tabs button,#dashboard #export{border-radius:999px;background:var(--dash-surface);border-color:var(--dash-line);color:var(--dash-copy)}
+.creator-tabs button[aria-pressed=true]{background:var(--dash-blue);border-color:var(--dash-blue);color:#071524}
+.dash-card,#dashboard .visual-reports article,#dashboard .secondary-report,#dashboard .dash-filter,#dashboard #detail,#dashboard #editor,#dashboard #link-editor{background:var(--dash-surface);border-radius:22px;padding:24px;margin:0 0 16px;min-width:0}
+#dashboard .dash-card h2,#dashboard .dash-title h3{margin:0;font-size:20px}
+.dash-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.directory-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:18px 0}
+#dashboard :is(input,select,textarea):not([type=checkbox]){background:var(--dash-ground);border-color:var(--dash-line);border-radius:10px}
+.directory-group{margin:20px 0 0}
+.directory-group h3{font-size:15px;margin:0;padding:10px 0;color:var(--dash-muted)}
+.directory-person{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;background:none;color:inherit;border:0;border-bottom:1px solid var(--dash-line);border-radius:0}
+.directory-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#0878dc;color:white;font-weight:600}
+.directory-person strong,.directory-person small{display:block;overflow-wrap:anywhere}
+.directory-person small{color:var(--dash-muted)}
+#dashboard summary{cursor:pointer;color:var(--dash-blue);font-weight:600}
+#dashboard .filters{margin:18px 0 0}
+#dashboard .totals{border:0;padding:12px 0 0;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboard .metric{background:var(--dash-ground);padding:12px;border:0;border-radius:14px}
+#dashboard .totals strong{font-size:clamp(24px,4vw,36px);margin:4px 0}
+#dashboard .visual-reports{margin:0 0 16px;gap:16px}
+#dashboard .visual-reports > *{background:var(--dash-surface);border-radius:22px;padding:20px;margin:0;min-width:0}
+#dashboard .chart-bar{background:var(--dash-blue)}
+#dashboard .chart-track{background:var(--dash-line)}
+#dashboard .campaign-table .toolbar{margin:12px 0}
+.signal-list{margin:10px 0 0;padding-left:22px}
+@media(max-width:760px){.directory-filters{grid-template-columns:1fr}.dash-card,#dashboard .dash-filter{padding:16px}#dashboard .totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dashboard #activity-chart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#dashboard #activity-chart .chart-row{margin:0;text-align:center}
+#dashboard #activity-chart .chart-label{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;overflow-wrap:anywhere}
+#dashboard #activity-chart .chart-label strong{font-size:clamp(20px,3vw,30px)}
+#dashboard #activity-chart .empty-caption{grid-column:1/-1}
+#dashboard .visual-reports{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.quiz-completion{border-top:1px solid var(--dash-line);margin-top:16px;padding-top:12px}
+.quiz-completion h3{margin:0;font-size:16px}
+.quiz-completion p{margin:4px 0}
+.quiz-completion meter{width:100%;accent-color:var(--dash-blue)}
+@media(max-width:900px){#dashboard .visual-reports{grid-template-columns:1fr}}
+@media(max-width:520px){#dashboard #activity-chart{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -14,13 +14,80 @@
  const rate=(value,denominator)=>denominator?((100*value/denominator).toFixed(1).replace('.',',')+'%'):'—';
  const linkUrl=(creator,link)=>'https://primalcore.gr/c/'+creator.code+(link.placement==='default'?'':'/'+link.placement);
  function button(text,action){const b=node('button',text);b.type='button';b.onclick=()=>Promise.resolve(action()).catch(e=>say(e.message));return b;}
+ function selectView(campaign){
+  $('#directory-view').hidden=campaign;
+  $('#campaign-view').hidden=!campaign;
+  $('#directory-tab').setAttribute('aria-pressed',String(!campaign));
+  $('#campaign-tab').setAttribute('aria-pressed',String(campaign));
+  if(!campaign)renderDirectory();
+ }
+ function renderDirectory(){
+  if(!data)return;
+  const normalize=value=>String(value??'').normalize('NFD').replace(/\p{Mark}/gu,'').toLocaleLowerCase('el');
+  const search=normalize($('#creator-search').value.trim());
+  const niche=$('#creator-niche'),choice=niche.value,status=$('#creator-status').value;
+  const categories=[...new Set(data.creators.map(c=>c.partner_record?.niche).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'el'));
+  niche.replaceChildren(new Option('Όλες οι κατηγορίες',''),...categories.map(category=>new Option(category,category)));
+  niche.value=categories.includes(choice)?choice:'';
+  const groups=new Map();
+  const creators=[...data.creators].sort((a,b)=>a.name.localeCompare(b.name,'el'));
+  for(const creator of creators){
+   const category=creator.partner_record?.niche||'Χωρίς κατηγορία';
+   if((niche.value&&category!==niche.value)||(status&&creator.status!==status))continue;
+   if(search&&![creator.name,creator.instagram,creator.city,creator.code,creator.partner_record?.id].some(value=>normalize(value).includes(search)))continue;
+   if(!groups.has(category))groups.set(category,[]);
+   groups.get(category).push(creator);
+  }
+  const results=$('#directory-results'),number=[...groups.values()].reduce((sum,group)=>sum+group.length,0);
+  $('#directory-count').textContent=number+' από '+creators.length;
+  results.replaceChildren();
+  if(!number){results.append(node('p','Δεν βρέθηκαν δημιουργοί με αυτά τα φίλτρα.','note'));return;}
+  for(const [category,group] of [...groups].sort(([a],[b])=>a.localeCompare(b,'el'))){
+   const section=node('section',undefined,'directory-group');
+   section.append(node('h3',category+' · '+group.length));
+   for(const creator of group){
+    const row=button('',()=>openDetail(creator.code));
+    row.className='directory-person';
+    const avatar=node('span',creator.name.trim().charAt(0).toLocaleUpperCase('el'),'directory-avatar');
+    avatar.setAttribute('aria-hidden','true');
+    const identity=node('span'),badge=node('span',statusLabel(creator.status),'status-chip');
+    badge.dataset.state=creator.status;
+    identity.append(node('strong',creator.name),node('small',[creator.code,creator.instagram,creator.city].filter(Boolean).join(' · ')));
+    row.append(avatar,identity,badge);
+    section.append(row);
+   }
+   results.append(section);
+  }
+ }
+ function drawSignals(){
+  const target=$('#campaign-signals');
+  target.replaceChildren();
+  for(const creator of data.creators){
+   const values=metrics(creator);
+   const humanRedirects=values.redirects-values.previews;
+   if(humanRedirects<=0||values.landings>0)continue;
+   const item=node('li');
+   item.append(button(creator.name,()=>openDetail(creator.code)),document.createTextNode(' · '+humanRedirects+' κλικ χωρίς καταγεγραμμένες επισκέψεις.'));
+   target.append(item);
+  }
+  if(!target.children.length)target.append(node('li','Δεν εντοπίστηκαν κλικ χωρίς καταγεγραμμένες επισκέψεις για αυτή την περίοδο.'));
+ }
  function drawReports(sums){
   const activity=$('#activity-chart');activity.replaceChildren();const steps=['landings','quiz_starts','quiz_completions','leads','signups'];const max=Math.max(1,...steps.map(k=>sums[k]));
   for(const key of steps){const row=node('div',undefined,'chart-row'),head=node('div',undefined,'chart-label'),track=node('div',undefined,'chart-track'),bar=node('div',undefined,'chart-bar');head.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));bar.style.width=(100*sums[key]/max)+'%';track.setAttribute('aria-hidden','true');track.append(bar);row.append(head,track);activity.append(row);}
   if(!steps.some(k=>sums[k]>0))activity.append(node('p','Οι πρώτες καταγεγραμμένες ενέργειες θα εμφανιστούν εδώ.','empty-caption'));
-  const key=$('#ranking-metric').value,ranking=$('#ranking-chart');ranking.replaceChildren();const ranked=rows().sort((a,b)=>b[key]-a[key]||a.name.localeCompare(b.name,'el')).slice(0,5),ceiling=Math.max(1,...ranked.map(c=>c[key]));
-  if(!ranked.length||!ranked.some(c=>c[key]>0)){ranking.append(node('p','Δεν υπάρχουν ακόμη αποτελέσματα για αυτή τη μέτρηση.','chart-empty'));return;}
-  for(const creator of ranked){const item=button('',()=>openDetail(creator.code));item.className='ranking-row';const head=node('span',undefined,'chart-label'),name=node('span',undefined,'ranking-name'),track=node('span',undefined,'chart-track'),bar=node('span',undefined,'chart-bar');name.append(node('span',creator.name),node('small',creator.code));head.append(name,node('strong',Number(creator[key]).toLocaleString('el-GR')));bar.style.width=(100*creator[key]/ceiling)+'%';track.setAttribute('aria-hidden','true');track.append(bar);item.append(head,track);ranking.append(item);}
+  const quiz=$('#quiz-completion');
+  quiz.replaceChildren();
+  if(sums.quiz_starts){
+   const meter=node('meter');
+   meter.max=sums.quiz_starts;
+   meter.value=Math.min(sums.quiz_completions,sums.quiz_starts);
+   meter.setAttribute('aria-label','Ποσοστό ολοκλήρωσης τεστ');
+   quiz.append(node('p',sums.quiz_completions+' από '+sums.quiz_starts+' · '+rate(sums.quiz_completions,sums.quiz_starts)),meter);
+  }else quiz.append(node('p','Καμία έναρξη τεστ στην επιλεγμένη περίοδο.','note'));
+  const key=$('#ranking-metric').value,ranking=$('#ranking-chart');ranking.replaceChildren();const score=creator=>key==='conversion'?(creator.landings?creator.leads/creator.landings:0):creator[key];const ranked=rows().sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name,'el')).slice(0,5),ceiling=Math.max(...ranked.map(score),0);
+  if(!ranked.length||!ceiling){ranking.append(node('p','Δεν υπάρχουν ακόμη αποτελέσματα για αυτή τη μέτρηση.','chart-empty'));return;}
+  for(const creator of ranked){const item=button('',()=>openDetail(creator.code));item.className='ranking-row';const head=node('span',undefined,'chart-label'),name=node('span',undefined,'ranking-name'),track=node('span',undefined,'chart-track'),bar=node('span',undefined,'chart-bar');name.append(node('span',creator.name),node('small',creator.code));head.append(name,node('strong',key==='conversion'?rate(creator.leads,creator.landings):score(creator).toLocaleString('el-GR')));bar.style.width=(100*score(creator)/ceiling)+'%';track.setAttribute('aria-hidden','true');track.append(bar);item.append(head,track);ranking.append(item);}
  }
  function render(){
   metricTotals=new Map();for(const row of data.metrics){if(!metricTotals.has(row.creator_id))metricTotals.set(row.creator_id,Object.fromEntries(fields.map(k=>[k,0])));for(const k of fields)metricTotals.get(row.creator_id)[k]+=Number(row[k]||0);}
@@ -29,7 +96,7 @@
   $('#creator-count').textContent='Ενεργοί: '+data.creators.filter(c=>c.status==='active').length+' · Σύνολο: '+data.creators.length;
   const date=value=>new Intl.DateTimeFormat('el-GR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));$('#report-period').textContent=date(appliedFilters.from)+' – '+date(appliedFilters.to)+' · UTC';
   for(const key of ['landings','quiz_completions','leads','signups']){const n=node('div',undefined,'metric');n.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));if(key==='leads')n.append(node('small',sums.landings?rate(sums.leads,sums.landings)+' των επισκέψεων':'Χωρίς καταγεγραμμένες επισκέψεις'));if(key==='quiz_completions')n.append(node('small',sums.quiz_starts?rate(sums.quiz_completions,sums.quiz_starts)+' των ενάρξεων':'Χωρίς ενάρξεις τεστ'));totals.append(n);}
-  const secondary=$('#secondary-totals');secondary.replaceChildren();for(const key of ['redirects','previews','quiz_starts','surveys']){const n=node('div');n.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));secondary.append(n);}drawReports(sums);
+  const secondary=$('#secondary-totals');secondary.replaceChildren();for(const key of ['redirects','previews','quiz_starts','surveys']){const n=node('div');n.append(node('span',labels[key]),node('strong',sums[key].toLocaleString('el-GR')));secondary.append(n);}drawReports(sums);drawSignals();renderDirectory();
   const headings=$('#columns');headings.replaceChildren();const tr=node('tr');for(const[k,label]of [['name','Δημιουργός'],['status','Κατάσταση'],...fields.map(k=>[k,labels[k]]),['lead_rate','Επαφές / επισκέψεις'],['quiz_rate','Ολοκληρώσεις / ενάρξεις τεστ']]){const th=node('th');th.scope='col';if(k.endsWith('_rate'))th.textContent=label;else {const control=button(label,()=>{sort=sort.key===k?{key:k,direction:-sort.direction}:{key:k,direction:1};render();});if(sort.key===k){th.setAttribute('aria-sort',sort.direction===1?'ascending':'descending');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 16 16');svg.setAttribute('width','14');svg.setAttribute('height','14');svg.setAttribute('aria-hidden','true');svg.classList.add('sort-arrow');if(sort.direction===-1)svg.classList.add('descending');path.setAttribute('d','M4 10l4-4 4 4');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2');svg.append(path);control.append(svg);}th.append(control);}tr.append(th);}headings.append(tr);
   const body=$('#rows');body.replaceChildren();for(const creator of rows()){const row=node('tr'),name=node('td');name.append(button(creator.code+' · '+creator.name,()=>openDetail(creator.code)));const state=node('td'),badge=node('span',statusLabel(creator.status),'status-chip');badge.dataset.state=creator.status;state.append(badge);row.append(name,state);for(const k of fields)row.append(node('td',creator[k]));row.append(node('td',rate(creator.leads,creator.landings)),node('td',rate(creator.quiz_completions,creator.quiz_starts)));body.append(row);}
   if(!data.creators.length){const row=node('tr'),td=node('td','Δεν υπάρχουν ακόμη δημιουργοί. Πρόσθεσε τον πρώτο για να δημιουργηθεί ο προσωπικός του σύνδεσμος.');td.colSpan=12;row.append(td);body.append(row);}
@@ -79,10 +146,15 @@
  $('#recovery-finish').onsubmit=async e=>{e.preventDefault();const f=e.target;if(f.elements.password.value!==f.elements.confirmation.value){say('Οι νέοι κωδικοί δεν ταιριάζουν.');return;}const button=e.submitter;button.disabled=true;try{await api('POST',{action:'finish_reset',email:f.elements.email.value,code:f.elements.code.value,password:f.elements.password.value});f.reset();f.hidden=true;$('#recovery-panel').hidden=true;$('#login').reset();say('Ο κωδικός ενημερώθηκε. Συνδέσου με τον νέο σου κωδικό.');$('#login').elements.email.focus();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#login').onsubmit=async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{await api('POST',{action:'login',email:e.target.elements.email.value.trim(),password:e.target.elements.password.value,remember:e.target.elements.remember.checked});e.target.reset();await load();}catch(error){say(error.message);}finally{button.disabled=false;}};
  $('#logout').onclick=async()=>{try{await api('POST',{action:'logout'});}catch{}data=null;selected=null;$('#dashboard').hidden=true;$('#login-panel').hidden=false;$('#logout').hidden=true;$('#new-creator').hidden=true;say('Αποσυνδέθηκες.');};
+ $('#directory-tab').onclick=()=>selectView(false);
+ $('#campaign-tab').onclick=()=>selectView(true);
+ $('#creator-search').oninput=renderDirectory;
+ $('#creator-niche').onchange=renderDirectory;
+ $('#creator-status').onchange=renderDirectory;
  $('#ranking-metric').onchange=()=>render();
  $('#filters').onsubmit=e=>{e.preventDefault();void load().catch(e=>say(e.message));};$('#new-creator').onclick=()=>editCreator();$('#cancel-edit').onclick=()=>$('#editor').hidden=true;$('#cancel-link').onclick=()=>$('#link-editor').hidden=true;
  $('#link-form [name=placement]').addEventListener('input',e=>{const creator=data.creators.find(c=>c.id===$('#link-form').elements.creator_id.value);if(creator&&!$('#link-form').elements.id.value)$('#link-form').elements.content.value=creator.code+'_'+e.target.value;});
  for(const [selector,entity]of [['#creator-form','creator'],['#link-form','link']])$(selector).onsubmit=async e=>{e.preventDefault();const form=e.target,id=form.elements.id.value,values=Object.fromEntries(new FormData(form));delete values.id;if(entity==='creator'){for(const k of ['commission_bps','discount_percent'])values[k]=values[k]===''?null:Number(values[k]);}else values.enabled=form.elements.enabled.checked;e.submitter.disabled=true;try{await api(id?'PATCH':'POST',{entity,...(id?{id}:{}),values});$('#editor').hidden=true;$('#link-editor').hidden=true;await load();say('Αποθηκεύτηκε.');}catch(error){say(error.message);}finally{e.submitter.disabled=false;}};
  $('#export').onclick=()=>{const clean=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const columns=['row_type','code','name','status','link_id','placement','campaign',...fields];const records=rows().map(c=>({...c,row_type:'creator'}));const byId=new Map(data.creators.map(c=>[c.id,c]));for(const m of data.metrics){const c=byId.get(m.creator_id);if(c)records.push({...c,...m,row_type:'link'});}const csvLabels={row_type:'Τύπος γραμμής',code:'Κωδικός',name:'Όνομα',status:'Κατάσταση',link_id:'ID συνδέσμου',placement:'Θέση δημοσίευσης',campaign:'Καμπάνια',...labels};const csv=[columns.map(k=>csvLabels[k]||k),...records.map(c=>columns.map(k=>c[k]))].map(row=>row.map(clean).join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download='primal-core-creators.csv';a.click();URL.revokeObjectURL(url);};
- window.addEventListener('popstate',()=>{selected=null;render();});void load().catch(e=>say(e.message));
+ window.addEventListener('popstate',()=>{selected=null;$('#detail').hidden=true;if(data)render();});void load().catch(e=>say(e.message));
 })();

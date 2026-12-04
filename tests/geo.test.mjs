@@ -91,7 +91,7 @@ test('organization identity and default-language alternates use confirmed public
  assert.deepEqual([...story.matchAll(/<h2 id="chapter-title-\d+">([^<]+)<\/h2>/g)].map(match=>match[1]),
   ['Η ετικέτα','Ο Ιπποκράτης','Ο Διοσκουρίδης','Από τη θεωρία στην πράξη','Το PRIMAL CORE']);
  assert.doesNotMatch(story,/class="history-navigation"/);
- assert(story.includes('<br><strong>να ξέρεις τι βάζεις στο δέρμα σου.<br>Και γιατί.</strong>'));
+ assert(story.includes('<br><strong>Να ξέρεις τι βάζεις στο δέρμα σου.<br>Και γιατί.</strong>'));
  assert(story.includes('<strong>Μάριος Σπύρογλου</strong><br>Ιδρυτής, PRIMAL CORE'));
  assert(!story.includes('μπώ'));
  for(const relative of ['en/about.html','philosophy.html','en/philosophy.html']){
