@@ -384,7 +384,7 @@ body{background-color:#080908;background-image:radial-gradient(ellipse at 90% 15
 .hero-sticky .hero-content{position:absolute;inset:0;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 0;width:calc(100% - var(--page-gutter)*2);margin:auto}
 .hero-content #hero-title{position:static;transform:none;margin:0}
 .hero-content .hero-signup{position:static;transform:none;margin:32px 0 0}
-.hero-signup #hero-waitlist-title{font-size:clamp(28px,3.5vw,48px);line-height:1.15;text-align:center;margin-bottom:24px}
+.hero-signup #hero-waitlist-title{font-size:1rem;font-weight:400;line-height:1.4;text-align:center;margin:0 0 24px}
 .hero-content .hero-signup .form-status:empty{min-height:0;margin:0}
 .hero-film.has-timed-reveal #hero-title,.hero-film.has-timed-reveal .hero-signup{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);margin:0}
 .hero-film.has-timed-reveal #hero-title{opacity:var(--hero-title-opacity,0)}
@@ -433,9 +433,6 @@ html.has-confirmation-video{overflow:hidden}
 
 /* Bare, larger hamburger icon with an unchanged accessible touch target. */
 @media(max-width:1100px){.header-inner>.menu-toggle{width:48px;height:48px;padding:7px;border:0;background:transparent}.header-inner>.menu-toggle svg{width:32px;height:32px}.header-inner>.menu-toggle svg path{stroke-width:1.75}}
-
-/* V.1: desktop waitlist heading matches the main hero headline size. */
-@media(min-width:1101px){.hero-signup #hero-waitlist-title{font-size:clamp(52.8px,6.93vw,105.6px);width:max-content;max-width:none;position:relative;left:50%;transform:translateX(-50%);white-space:nowrap}}
 
 /* Owner: benefits precede the video carousel at every viewport. */
 .ritual.benefits-before-video{grid-template-columns:1fr;gap:var(--heading-film-gap)}
