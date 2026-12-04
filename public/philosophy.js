@@ -32,7 +32,7 @@ if (story) {
       links.forEach((link, index) => { if (index === nextActive) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
       active = nextActive;
     }
-    if (reduced.matches) return;
+    if (reduced.matches || story.hasAttribute('data-natural-scroll')) return;
     const p = clamp((header - subtraction.getBoundingClientRect().top) / Math.max(1, subtraction.offsetHeight - subtractionFrame.offsetHeight));
     const withdrawal = clamp((p - .38) / .42);
     bottles.forEach((bottle, index) => {
@@ -58,7 +58,7 @@ if (story) {
   }
   function schedule() { if (!scheduled) { scheduled = true; requestAnimationFrame(update); } }
   function configure() {
-    story.classList.toggle('has-story-motion', !reduced.matches);
+    story.classList.toggle('has-story-motion', !reduced.matches && !story.hasAttribute('data-natural-scroll'));
     [originImage, complexity, essence, returnImage, manifestoImage, ...bottles].forEach(element => element?.removeAttribute('style'));
     schedule();
   }

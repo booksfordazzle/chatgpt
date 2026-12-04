@@ -58,3 +58,8 @@
  .philosophy-page .is-scroll-chapter .chapter-body,
  .philosophy-page .is-scroll-chapter .chapter-content :is(h1,h2,.chapter-title) {transform:none;opacity:1}
 }
+
+/* Owner: content determines scroll length; no pinned animation runways. */
+.philosophy-page[data-natural-scroll] .story-scene,
+.philosophy-page[data-natural-scroll] .chapter-frame,
+.philosophy-page[data-natural-scroll] .subtraction-frame {min-height:0}
