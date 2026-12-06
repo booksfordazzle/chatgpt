@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { discoveryPages, llmsFiles, structuredData } from './geo.mjs';
 import { SITE_URL, SOCIAL_IMAGE, canonicalPath } from '../site.config.mjs';
@@ -84,6 +84,8 @@ async function visit(dir) {
  }
 }
 await visit(out);
+// Keep old campaign bookmarks working on static hosts.
+await copyFile(path.join(out,'admin/creators.html'), path.join(out,'admin/campaign.html'));
 const robots=(await readFile('public/robots.txt','utf8')).replace(/^Sitemap:.*$/m,`Sitemap: ${SITE_URL}/sitemap.xml`);
 await writeFile(path.join(out,'robots.txt'),robots);
 const {summary,full}=llmsFiles(await readFile('public/index.html','utf8'),await readFile('public/en/index.html','utf8'));
