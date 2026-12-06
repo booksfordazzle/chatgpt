@@ -198,8 +198,8 @@ function renderResearch(){
 // Optional live radio remains playing across quiz steps and tab changes.
 const soundtrack=$('#profile-soundtrack'),soundToggle=$('#profile-sound-toggle'),soundStatus=$('#profile-sound-status');
 soundtrack.volume=.35;
-function syncSound(){const playing=!soundtrack.paused&&!soundtrack.ended;soundToggle.setAttribute('aria-pressed',String(playing));soundToggle.setAttribute('aria-label',playing?'Παύση Ambiesphere':'Αναπαραγωγή Ambiesphere');soundToggle.title=playing?'Παύση μουσικής':'Άκου το Ambiesphere';soundToggle.classList.toggle('is-playing',playing);}
-soundToggle.addEventListener('click',async()=>{if(!soundtrack.paused){soundtrack.pause();syncSound();return;}soundToggle.disabled=true;try{await soundtrack.play();soundStatus.textContent='Το Ambiesphere παίζει.';}catch{soundStatus.textContent='Δεν ξεκίνησε η μουσική. Πάτησε ξανά για δοκιμή.';}finally{soundToggle.disabled=false;syncSound();}});
+function syncSound(){const playing=!soundtrack.paused&&!soundtrack.ended;soundToggle.setAttribute('aria-pressed',String(playing));soundToggle.setAttribute('aria-label',playing?'Παύση Radio Horyzont':'Αναπαραγωγή Radio Horyzont');soundToggle.title=playing?'Παύση μουσικής':'Άκου το Radio Horyzont';soundToggle.classList.toggle('is-playing',playing);}
+soundToggle.addEventListener('click',async()=>{if(!soundtrack.paused){soundtrack.pause();syncSound();return;}soundToggle.disabled=true;try{await soundtrack.play();soundStatus.textContent='Το Radio Horyzont παίζει.';}catch{soundStatus.textContent='Δεν ξεκίνησε η μουσική. Πάτησε ξανά για δοκιμή.';}finally{soundToggle.disabled=false;syncSound();}});
 soundtrack.addEventListener('play',syncSound);
 soundtrack.addEventListener('pause',()=>{syncSound();soundStatus.textContent='Η μουσική είναι σε παύση.';});
 soundtrack.addEventListener('error',()=>{soundtrack.pause();syncSound();soundStatus.textContent='Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή.';});
