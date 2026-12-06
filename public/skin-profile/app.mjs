@@ -198,8 +198,14 @@ function renderResearch(){
 // Optional live radio remains playing across quiz steps and tab changes.
 const soundtrack=$('#profile-soundtrack'),soundToggle=$('#profile-sound-toggle'),soundStatus=$('#profile-sound-status');
 soundtrack.volume=.35;
-function syncSound(){const playing=!soundtrack.paused&&!soundtrack.ended;soundToggle.setAttribute('aria-pressed',String(playing));soundToggle.setAttribute('aria-label',playing?'Παύση Radio Horyzont':'Αναπαραγωγή Radio Horyzont');soundToggle.title=playing?'Παύση μουσικής':'Άκου το Radio Horyzont';soundToggle.classList.toggle('is-playing',playing);}
-soundToggle.addEventListener('click',async()=>{if(!soundtrack.paused){soundtrack.pause();syncSound();return;}soundToggle.disabled=true;try{await soundtrack.play();soundStatus.textContent='Το Radio Horyzont παίζει.';}catch{soundStatus.textContent='Δεν ξεκίνησε η μουσική. Πάτησε ξανά για δοκιμή.';}finally{soundToggle.disabled=false;syncSound();}});
+function syncSound(){const playing=!soundtrack.paused&&!soundtrack.ended;soundToggle.setAttribute('aria-pressed',String(playing));soundToggle.setAttribute('aria-label',playing?'Παύση Radio Noordvaarder':'Αναπαραγωγή Radio Noordvaarder');soundToggle.title=playing?'Παύση μουσικής':'Άκου το Radio Noordvaarder';soundToggle.classList.toggle('is-playing',playing);}
+soundToggle.addEventListener('click',async()=>{if(!soundtrack.paused){soundtrack.pause();soundtrack.load();syncSound();return;}soundToggle.disabled=true;try{if(!soundtrack.getAttribute('src'))soundtrack.src=soundtrack.dataset.stream;await soundtrack.play();soundStatus.textContent='Το Radio Noordvaarder παίζει.';}catch{soundStatus.textContent='Δεν ξεκίνησε η μουσική. Πάτησε ξανά για δοκιμή.';}finally{soundToggle.disabled=false;syncSound();}});
+soundtrack.addEventListener('ended',async()=>{
+ soundtrack.load();
+ try{await soundtrack.play();}
+ catch{soundStatus.textContent='Δεν ξεκίνησε η μουσική. Πάτησε ξανά για δοκιμή.';syncSound();}
+});
+soundtrack.addEventListener('playing',()=>{$('#profile-sound-prompt').hidden=true;syncSound();});
 soundtrack.addEventListener('play',syncSound);
 soundtrack.addEventListener('pause',()=>{syncSound();soundStatus.textContent='Η μουσική είναι σε παύση.';});
 soundtrack.addEventListener('error',()=>{soundtrack.pause();syncSound();soundStatus.textContent='Η μουσική δεν είναι διαθέσιμη αυτή τη στιγμή.';});

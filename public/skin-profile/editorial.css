@@ -165,3 +165,28 @@
 .profile-page .is-email-gate .profile-gate-intro {max-width:52ch;line-height:1.7}
 .profile-page .is-email-gate .skin-editorial-actions {display:block;margin-top:var(--heading-content-gap,40px)}
 .profile-page .is-email-gate .skin-delivery-image,.profile-page .is-email-gate .profile-research-invitation {display:none}
+
+.profile-sound-prompt {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #eeece4;
+  color: #141412;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.profile-sound-prompt::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: 18px;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: rotate(45deg);
+}
