@@ -61,7 +61,8 @@ test('LLM Markdown includes every current bilingual benefit, ingredient and FAQ 
 test('all generated pages have parseable, unique global schema without changing their body',async()=>{
  async function walk(dir){for(const e of await readdir(dir,{withFileTypes:true})){const p=dir+'/'+e.name;if(e.isDirectory())await walk(p);else if(p.endsWith('.html')){
   const html=await readFile(p,'utf8'),nodes=graph(html);assert.equal(nodes.filter(n=>n['@type']==='Organization').length,1,p);assert.equal(new Set(nodes.map(n=>n['@id'])).size,nodes.length,p);
-  const source=await readFile('public/'+p.slice(output.length+1),'utf8');
+  const relative=p.slice(output.length+1);
+  const source=await readFile('public/'+(relative==='admin/campaign.html'?'admin/creators.html':relative),'utf8');
   // Navigation is rebased for clean routes by the pre-existing build; text must remain identical.
   assert.equal(plainText(html.slice(html.indexOf('<body'))),plainText(source.slice(source.indexOf('<body'))),p);
  }}}

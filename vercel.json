@@ -177,11 +177,7 @@
     },
     {
       "source": "/admin/creators/:code",
-      "destination": "/admin/creators.html"
-    },
-    {
-      "source": "/admin/creators",
-      "destination": "/admin/creators.html"
+      "destination": "/admin/creators"
     }
   ]
 }
