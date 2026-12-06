@@ -15,7 +15,8 @@ http.createServer(async(req,res)=>{
   const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if(pathname==='/api/creator-attribution')return await creatorAttribution(req,res);
   if(pathname==='/api/paid-campaign')return await paidCampaign(req,res);
-  if(pathname==='/admin/campaign'){res.setHeader('Content-Type','text/html');return res.end(await readFile(path.join(root,'admin/campaign.html')));}
+  if(pathname==='/admin/campaign'||pathname==='/admin/campaign.html'){res.writeHead(308,{Location:'/admin/creators'+new URL(req.url,'http://localhost').search});return res.end();}
+  if(pathname==='/admin/paid-campaign'){res.setHeader('Content-Type','text/html');return res.end(await readFile(path.join(root,'admin/paid-campaign.html')));}
   if(pathname==='/api/creator-admin')return await creatorAdmin(req,res);
   if(/^\/c\//.test(pathname)){const parts=pathname.split('/');req.query={code:parts[2],placement:parts[3]||'default'};return await creatorReferral(req,res);}
   if(/^\/admin\/creators(?:\/pc\d+)?$/.test(pathname)){res.setHeader('Content-Type','text/html');return res.end(await readFile(path.join(root,'admin/creators.html')));}
