@@ -277,12 +277,15 @@ import {mountCreatorPartners} from './creator-partners.js';
   };
   costLabel.append(cost);section.append(costLabel);
   const links=data.links.filter(link=>link.creator_id===creator.id),personal=links.find(link=>link.placement==='default');
+  const canShare=link=>creator.status==='active'&&link.enabled;
+  const unavailableReason=link=>creator.status!=='active'?'Ενεργοποίησε τον δημιουργό πριν κοινοποιήσεις τον σύνδεσμο.':!link.enabled?'Ενεργοποίησε τον σύνδεσμο πριν τον κοινοποιήσεις.':'';
   if(personal){
    const label=node('label','Προσωπικός σύνδεσμος');label.htmlFor='personal-link';
    const row=node('div',undefined,'lk'),address=node('input');
    address.id='personal-link';address.readOnly=true;address.value=linkUrl(creator,personal);
    const copy=button('Αντιγραφή',async()=>{await navigator.clipboard.writeText(address.value);copy.textContent='Αντιγράφηκε ✓';});
-   copy.className='soft';row.append(address,copy);section.append(label,row);
+   copy.className='soft';copy.disabled=!canShare(personal);row.append(address,copy);section.append(label,row);
+   if(copy.disabled)section.append(node('p',unavailableReason(personal),'hint'));
   }
   const record=creator.partner_record||{},catalog=node('details'),list=node('dl');
   catalog.append(node('summary','Στοιχεία καταλόγου'),list);
@@ -298,9 +301,13 @@ import {mountCreatorPartners} from './creator-partners.js';
   const tracking=node('details');
   tracking.append(node('summary','Σύνδεσμοι παρακολούθησης'));
   for(const link of links){
-   const row=node('div',undefined,'link-row'),anchor=node('a',linkUrl(creator,link));anchor.href=linkUrl(creator,link);anchor.target='_blank';anchor.rel='noopener';
+   const shareable=canShare(link),url=linkUrl(creator,link);
+   const row=node('div',undefined,'link-row'),address=node(shareable?'a':'span',url);
+   if(shareable){address.href=url;address.target='_blank';address.rel='noopener';}
+   const copy=button('Αντιγραφή συνδέσμου',async()=>{await navigator.clipboard.writeText(url);section.querySelector('.dialog-error').textContent='Ο σύνδεσμος αντιγράφηκε.';});
+   copy.disabled=!shareable;
    const m=data.metrics.find(m=>m.link_id===link.id)||{};
-   row.append(anchor,node('span',link.campaign+' · '+link.platform+' · '+(link.enabled?'Ενεργός':'Ανενεργός')+' · '+Number(m.landings||0)+' επισκέψεις · '+Number(m.leads||0)+' επαφές'),button('Αντιγραφή συνδέσμου',async()=>{await navigator.clipboard.writeText(linkUrl(creator,link));section.querySelector('.dialog-error').textContent='Ο σύνδεσμος αντιγράφηκε.';}));
+   row.append(address,node('span',link.campaign+' · '+link.platform+' · '+(shareable?'Ενεργός':'Μη διαθέσιμος')+' · '+Number(m.landings||0)+' επισκέψεις · '+Number(m.leads||0)+' επαφές'),copy);
    if(canWrite())row.append(button('Επεξεργασία συνδέσμου',()=>editLink(creator,link)),button(link.enabled?'Απενεργοποίηση':'Ενεργοποίηση',async()=>{const values=Object.fromEntries(['creator_id','placement','campaign','platform','content','destination'].map(k=>[k,link[k]]));await api('PATCH',{entity:'link',id:link.id,values:{...values,enabled:!link.enabled}});await load();}));
    tracking.append(row);
   }
