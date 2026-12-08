@@ -21,8 +21,9 @@ async function visit(dir) {
   const errorPage = relative === '404.html' || relative === 'en/404.html';
   const url = SITE_URL + canonicalPath(relative);
   let html = (await readFile(file,'utf8')).replaceAll('__SITE_URL__', SITE_URL);
-  if(relative !== 'casting.html' && !relative.startsWith('admin/')&&!html.includes('analytics-config.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace('<head>',`<head><script defer src="${prefix}analytics-config.js"></script><script defer src="${prefix}analytics.js"></script><link rel="stylesheet" href="${prefix}analytics.css">`);}
-  if(relative !== 'casting.html' && !relative.startsWith('admin/')&&!html.includes('creator-attribution.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace(/(<script[^>]*src="[^"]*analytics\.js"[^>]*><\/script>)/,`<script defer src="${prefix}creator-attribution.js"></script>$1`);}
+  const trackingEnabled = !['casting.html', 'casting-terms.html'].includes(relative) && !relative.startsWith('admin/');
+  if(trackingEnabled&&!html.includes('analytics-config.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace('<head>',`<head><script defer src="${prefix}analytics-config.js"></script><script defer src="${prefix}analytics.js"></script><link rel="stylesheet" href="${prefix}analytics.css">`);}
+  if(trackingEnabled&&!html.includes('creator-attribution.js')){const prefix='../'.repeat(relative.split('/').length-1);html=html.replace(/(<script[^>]*src="[^"]*analytics\.js"[^>]*><\/script>)/,`<script defer src="${prefix}creator-attribution.js"></script>$1`);}
   if(verification)html=html.replace('</head>',`<meta name="google-site-verification" content="${verification}"></head>`);
   // The error document can be served at any requested depth. Its assets must
   // resolve from the site root, rather than from that nonexistent directory.

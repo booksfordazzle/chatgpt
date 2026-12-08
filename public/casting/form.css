@@ -1,4 +1,4 @@
-.casting-page { min-height: 100vh; background: radial-gradient(ellipse at top right, #26281d, #080908 65%); }
+.casting-page { --casting-ciel: #a7dbef; --casting-button-text: #112633; min-height: 100vh; background: radial-gradient(ellipse at top right, #26281d, #080908 65%); }
 .casting-header, .casting-footer { display: flex; align-items: center; justify-content: space-between; padding-inline: var(--page-gutter); min-height: 76px; }
 .casting-header { border-bottom: 1px solid #34362d; }
 .casting-header .brand { display: block; width: 108px; }
@@ -18,13 +18,17 @@
 }
 .casting-grid small { color: #c8c8b7; }
 .casting-grid input[type="file"] { padding: 8px; }
-.casting-grid input::file-selector-button { font: inherit; margin-right: 8px; padding: 5px 8px; }
+.casting-grid input::file-selector-button {
+  background: var(--casting-ciel); color: var(--casting-button-text); border: 0; border-radius: 6px;
+  font: inherit; font-weight: 650; margin-right: 8px; padding: 8px 10px; cursor: pointer;
+}
 .casting-privacy { margin-block: 36px 26px; padding: 20px; border: 1px solid #646852; border-radius: 9px; background: #1b1e15; }
-.casting-privacy h2 { margin: 0 0 14px; font-size: 1.35rem; }
+.casting-privacy a, main.casting-terms a { color: var(--casting-ciel); text-decoration: underline; }
+.casting-terms h1 { font-size: clamp(42px, 7vw, 82px); }
 .casting-consent { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; cursor: pointer; }
-.casting-consent input { accent-color: #d3dab7; }
-.casting-main button { background: #e0e5c9; color: #181b12; border: 0; border-radius: 999px; padding: 12px 23px; min-height: 46px; font: inherit; font-weight: 700; cursor: pointer; }
+.casting-consent input { accent-color: var(--casting-ciel); }
+.casting-main button { background: var(--casting-ciel); color: var(--casting-button-text); border: 0; border-radius: 999px; padding: 12px 23px; min-height: 46px; font: inherit; font-weight: 700; cursor: pointer; }
 .casting-main button:disabled { opacity: .6; cursor: default; }
-.casting-page :focus-visible { outline: 2px solid #dfe8af; outline-offset: 4px; }
+.casting-page :focus-visible { outline: 2px solid var(--casting-ciel); outline-offset: 4px; }
 .casting-footer { border-top: 1px solid #34362d; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 620px) { .casting-grid { grid-template-columns: minmax(0, 1fr); } }

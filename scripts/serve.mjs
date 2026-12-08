@@ -28,7 +28,7 @@ http.createServer(async(req,res)=>{
    let body=''; for await (const chunk of req) { body+=chunk; if(Buffer.byteLength(body)>16384){res.writeHead(413);res.end();return;} }
    const result=await handler({httpMethod:req.method,headers:req.headers,body}); res.writeHead(result.statusCode,result.headers);res.end(result.body);return;
   }
-  let file=path.resolve(root,'.'+(pathname==='/casting'?'/casting.html':pathname));if(!file.startsWith(root+path.sep)&&file!==root){res.writeHead(403);res.end();return;}
+  let file=path.resolve(root,'.'+(['/casting','/casting-terms'].includes(pathname)?pathname+'.html':pathname));if(!file.startsWith(root+path.sep)&&file!==root){res.writeHead(403);res.end();return;}
   try { if((await stat(file)).isDirectory())file=path.join(file,'index.html'); } catch {}
   let status=200,body;try{body=await readFile(file)}catch{status=404;file=path.join(root,'404.html');body=await readFile(file)}
   if(path.basename(file)==='site.js' && process.env.NODE_ENV==='development') body=Buffer.concat([Buffer.from('window.PRIMAL_DEV = true;\n'),body]);

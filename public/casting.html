@@ -34,16 +34,10 @@
           <label>Βίντεο αυτοπαρουσίασης <small>(προαιρετικό)</small><input name="video" type="file" accept="video/mp4,video/quicktime,video/webm" aria-describedby="video-help"><small id="video-help">Ένα αρχείο MP4, MOV ή WebM, έως 45 MB.</small></label>
         </div>
         <div hidden><label>Ιστότοπος<input name="website" autocomplete="off" tabindex="-1"></label></div>
-        <section class="casting-privacy" aria-labelledby="casting-privacy-title">
-          <h2 id="casting-privacy-title">Προσωπικά δεδομένα</h2>
-          <p>Χρησιμοποιούμε τα στοιχεία και τα αρχεία σου για να αξιολογήσουμε την αίτησή σου και να επικοινωνήσουμε μαζί σου για πιθανές συνεργασίες. Η αίτηση απευθύνεται σε άτομα ηλικίας 18 ετών και άνω.</p>
-          <div id="casting-notice" hidden>
-            <p>Υπεύθυνος επεξεργασίας <strong id="casting-controller"></strong>. Η ομάδα casting έχει πρόσβαση στις αιτήσεις. Το Vercel φιλοξενεί τη φόρμα και το Supabase φιλοξενεί τα δεδομένα και τα αρχεία σε ιδιωτικό χώρο.</p>
-            <p>Νομική βάση είναι η συγκατάθεσή σου. Διατηρούμε τις αιτήσεις, τις φωτογραφίες και τα βίντεο έως και τις <strong id="casting-retention"></strong>. Οι ημιτελείς αιτήσεις διαγράφονται στον επόμενο ημερήσιο κύκλο καθαρισμού αφού λήξει η δυνατότητα υποβολής τους.</p>
-            <p>Μπορείς να ανακαλέσεις τη συγκατάθεσή σου ή να ζητήσεις πρόσβαση, διόρθωση, διαγραφή, περιορισμό ή φορητότητα στο <a id="casting-contact"></a>. Μπορείς επίσης να υποβάλεις καταγγελία στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα.</p>
-          </div>
-          <label class="casting-consent"><input name="consent" type="checkbox" required> Συμφωνώ στην επεξεργασία της αίτησής μου για τον παραπάνω σκοπό.</label>
-        </section>
+        <div class="casting-privacy">
+          <a href="casting-terms.html" target="_blank" rel="noopener">Όροι χρήσης</a>
+          <label class="casting-consent"><input name="consent" type="checkbox" required> Έχω διαβάσει τους όρους χρήσης και συμφωνώ στην επεξεργασία της αίτησής μου για τον σκοπό που περιγράφουν.</label>
+        </div>
         <button type="submit">Υποβολή αίτησης</button>
       </fieldset>
       <p id="casting-status" role="status" aria-live="polite">Η φόρμα θα είναι διαθέσιμη σύντομα.</p>

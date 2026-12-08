@@ -69,16 +69,8 @@ form.addEventListener('submit', async event => {
   }
 });
 
-request().then(({ controller, contact, retentionUntil, version }) => {
-  document.querySelector('#casting-controller').textContent = controller;
-  document.querySelector('#casting-retention').textContent = new Intl.DateTimeFormat('el-GR', {
-    dateStyle: 'long', timeZone: 'Europe/Athens'
-  }).format(new Date(Date.parse(retentionUntil) - 1));
-  const link = document.querySelector('#casting-contact');
-  link.textContent = contact;
-  link.href = 'mailto:' + contact;
+request().then(({ version }) => {
   noticeVersion = version;
-  document.querySelector('#casting-notice').hidden = false;
   fields.disabled = false;
   status.textContent = '';
 }).catch(() => {});
