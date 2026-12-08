@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <title>Casting | PRIMAL CORE</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="casting/form.css">
+  <script defer src="casting/form.js"></script>
+</head>
+<body class="casting-page">
+  <header class="casting-header">
+    <a class="brand" href="index.html" aria-label="PRIMAL CORE — Αρχική"><img src="assets/home-wordmark.jpg" width="1376" height="768" alt="PRIMAL CORE"></a>
+    <a href="index.html">Αρχική</a>
+  </header>
+  <main class="casting-main">
+    <header>
+      <h1>Casting</h1>
+      <p>Στείλε την αίτησή σου για μελλοντικές συνεργασίες με το PRIMAL CORE.</p>
+    </header>
+    <form id="casting-form" enctype="multipart/form-data" method="post" action="/api/casting">
+      <fieldset id="casting-fields" disabled>
+        <legend>Στοιχεία αίτησης</legend>
+        <div class="casting-grid">
+          <label>Ονοματεπώνυμο<input name="name" autocomplete="name" maxlength="120" required></label>
+          <label>Ηλικία<input name="age" type="number" min="18" max="120" required></label>
+          <label>Περιοχή κατοικίας<input name="area" autocomplete="address-level2" maxlength="100" required></label>
+          <label>Τηλέφωνο<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label>Instagram <small>(προαιρετικό)</small><input name="instagram" placeholder="@username" maxlength="80"></label>
+          <label class="casting-wide">Προηγούμενη εμπειρία <small>(προαιρετικό)</small><textarea name="experience" rows="4" maxlength="2000"></textarea></label>
+          <label>Φωτογραφίες <small>(προαιρετικό)</small><input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photo-help"><small id="photo-help">Έως 3 φωτογραφίες JPEG, PNG ή WebP, έως 8 MB η καθεμία.</small></label>
+          <label>Βίντεο αυτοπαρουσίασης <small>(προαιρετικό)</small><input name="video" type="file" accept="video/mp4,video/quicktime,video/webm" aria-describedby="video-help"><small id="video-help">Ένα αρχείο MP4, MOV ή WebM, έως 45 MB.</small></label>
+        </div>
+        <div hidden><label>Ιστότοπος<input name="website" autocomplete="off" tabindex="-1"></label></div>
+        <section class="casting-privacy" aria-labelledby="casting-privacy-title">
+          <h2 id="casting-privacy-title">Προσωπικά δεδομένα</h2>
+          <p>Χρησιμοποιούμε τα στοιχεία και τα αρχεία σου για να αξιολογήσουμε την αίτησή σου και να επικοινωνήσουμε μαζί σου για πιθανές συνεργασίες. Η αίτηση απευθύνεται σε άτομα ηλικίας 18 ετών και άνω.</p>
+          <div id="casting-notice" hidden>
+            <p>Υπεύθυνος επεξεργασίας <strong id="casting-controller"></strong>. Η ομάδα casting έχει πρόσβαση στις αιτήσεις. Το Vercel φιλοξενεί τη φόρμα και το Supabase φιλοξενεί τα δεδομένα και τα αρχεία σε ιδιωτικό χώρο.</p>
+            <p>Νομική βάση είναι η συγκατάθεσή σου. Διατηρούμε τις αιτήσεις, τις φωτογραφίες και τα βίντεο έως και τις <strong id="casting-retention"></strong>. Οι ημιτελείς αιτήσεις διαγράφονται στον επόμενο ημερήσιο κύκλο καθαρισμού αφού λήξει η δυνατότητα υποβολής τους.</p>
+            <p>Μπορείς να ανακαλέσεις τη συγκατάθεσή σου ή να ζητήσεις πρόσβαση, διόρθωση, διαγραφή, περιορισμό ή φορητότητα στο <a id="casting-contact"></a>. Μπορείς επίσης να υποβάλεις καταγγελία στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα.</p>
+          </div>
+          <label class="casting-consent"><input name="consent" type="checkbox" required> Συμφωνώ στην επεξεργασία της αίτησής μου για τον παραπάνω σκοπό.</label>
+        </section>
+        <button type="submit">Υποβολή αίτησης</button>
+      </fieldset>
+      <p id="casting-status" role="status" aria-live="polite">Η φόρμα θα είναι διαθέσιμη σύντομα.</p>
+    </form>
+  </main>
+  <footer class="casting-footer"><a href="privacy.html">Πολιτική απορρήτου</a><a href="contact.html">Επικοινωνία</a></footer>
+</body>
+</html>

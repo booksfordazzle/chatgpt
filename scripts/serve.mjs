@@ -2,6 +2,7 @@ import http from 'node:http';
 import creatorReferral from '../api/creator-referral.js';
 import creatorAttribution from '../api/creator-attribution.js';
 import paidCampaign from '../api/paid-campaign.js';
+import casting from '../api/casting.js';
 import creatorAdmin from '../api/creator-admin.js';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -13,6 +14,7 @@ const mime = { '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-
 http.createServer(async(req,res)=>{
  try {
   const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  if(pathname==='/api/casting')return await casting(req,res);
   if(pathname==='/api/creator-attribution')return await creatorAttribution(req,res);
   if(pathname==='/api/paid-campaign')return await paidCampaign(req,res);
   if(pathname==='/admin/campaign'||pathname==='/admin/campaign.html'){res.writeHead(308,{Location:'/admin/creators'+new URL(req.url,'http://localhost').search});return res.end();}
@@ -26,7 +28,7 @@ http.createServer(async(req,res)=>{
    let body=''; for await (const chunk of req) { body+=chunk; if(Buffer.byteLength(body)>16384){res.writeHead(413);res.end();return;} }
    const result=await handler({httpMethod:req.method,headers:req.headers,body}); res.writeHead(result.statusCode,result.headers);res.end(result.body);return;
   }
-  let file=path.resolve(root,'.'+pathname);if(!file.startsWith(root+path.sep)&&file!==root){res.writeHead(403);res.end();return;}
+  let file=path.resolve(root,'.'+(pathname==='/casting'?'/casting.html':pathname));if(!file.startsWith(root+path.sep)&&file!==root){res.writeHead(403);res.end();return;}
   try { if((await stat(file)).isDirectory())file=path.join(file,'index.html'); } catch {}
   let status=200,body;try{body=await readFile(file)}catch{status=404;file=path.join(root,'404.html');body=await readFile(file)}
   if(path.basename(file)==='site.js' && process.env.NODE_ENV==='development') body=Buffer.concat([Buffer.from('window.PRIMAL_DEV = true;\n'),body]);

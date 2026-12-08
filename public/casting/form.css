@@ -1,0 +1,30 @@
+.casting-page { min-height: 100vh; background: radial-gradient(ellipse at top right, #26281d, #080908 65%); }
+.casting-header, .casting-footer { display: flex; align-items: center; justify-content: space-between; padding-inline: var(--page-gutter); min-height: 76px; }
+.casting-header { border-bottom: 1px solid #34362d; }
+.casting-header .brand { display: block; width: 108px; }
+.casting-header .brand img { width: 100%; height: auto; }
+.casting-main { max-width: 860px; margin-inline: auto; padding: clamp(52px, 8vw, 112px) 20px; }
+.casting-main h1 { font-size: clamp(54px, 9vw, 110px); line-height: 1; margin: 0 0 18px; }
+.casting-main header { margin-bottom: var(--heading-content-gap, 48px); }
+.casting-main p { max-width: 65ch; }
+.casting-main fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+.casting-main legend { font-size: 1.45rem; font-weight: 650; margin-bottom: 24px; padding: 0; }
+.casting-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.casting-grid label { display: grid; grid-template-columns: 1fr; align-content: start; gap: 7px; }
+.casting-wide { grid-column: 1 / -1; }
+.casting-grid input, .casting-grid textarea {
+  width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid #6b6d5f; border-radius: 9px;
+  min-height: 46px; background: #10110e; color: #f9f6ec; font: inherit; font-size: max(16px, 1rem);
+}
+.casting-grid small { color: #c8c8b7; }
+.casting-grid input[type="file"] { padding: 8px; }
+.casting-grid input::file-selector-button { font: inherit; margin-right: 8px; padding: 5px 8px; }
+.casting-privacy { margin-block: 36px 26px; padding: 20px; border: 1px solid #646852; border-radius: 9px; background: #1b1e15; }
+.casting-privacy h2 { margin: 0 0 14px; font-size: 1.35rem; }
+.casting-consent { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; cursor: pointer; }
+.casting-consent input { accent-color: #d3dab7; }
+.casting-main button { background: #e0e5c9; color: #181b12; border: 0; border-radius: 999px; padding: 12px 23px; min-height: 46px; font: inherit; font-weight: 700; cursor: pointer; }
+.casting-main button:disabled { opacity: .6; cursor: default; }
+.casting-page :focus-visible { outline: 2px solid #dfe8af; outline-offset: 4px; }
+.casting-footer { border-top: 1px solid #34362d; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 620px) { .casting-grid { grid-template-columns: minmax(0, 1fr); } }
