@@ -33,7 +33,7 @@ function privacyNotice(env, time) {
     contact: 'ermitikos@gmail.com',
     retentionUntil
   };
-  return { ...notice, version: hash(JSON.stringify({ revision: 2, ...notice })) };
+  return { ...notice, version: hash(JSON.stringify({ revision: 3, ...notice })) };
 }
 
 function validateApplication(input) {
@@ -62,7 +62,7 @@ function validateFiles(files, id) {
         !Number.isInteger(file.size) || file.size < 1 || file.size > group.size) return null;
     manifest.push({ path: id + '/' + file.group + '-' + counts[file.group] + '.' + group.types[file.type], type: file.type, size: file.size });
   }
-  return manifest;
+  return counts.photos >= 1 ? manifest : null;
 }
 
 function isCron(req, secret) {

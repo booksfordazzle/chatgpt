@@ -24,6 +24,10 @@ form.addEventListener('submit', async event => {
   if (button.disabled || fields.disabled) return;
   const data = new FormData(form);
   const photos = data.getAll('photos').filter(file => file.name);
+  if (!photos.length) {
+    status.textContent = 'Πρόσθεσε τουλάχιστον μία φωτογραφία για να συνεχίσεις.';
+    return;
+  }
   const video = data.get('video');
   const files = [...photos.map(file => ({ file, group: 'photos' })), ...(video.name ? [{ file: video, group: 'video' }] : [])];
   if (photos.length > 3 || files.some(({ file, group }) => !types[group].includes(file.type) || !file.size || file.size > limits[group])) {
