@@ -14,6 +14,71 @@ function element(tag, value) {
   return node;
 }
 
+function attachmentUrl(id, file, inline = false) {
+  const params = new URLSearchParams({ id, file });
+  if (inline) params.set('inline', '1');
+  return '/api/casting-admin?' + params;
+}
+
+function photoCarousel(id, photos) {
+  const gallery = element('section', '');
+  gallery.className = 'casting-carousel';
+  gallery.setAttribute('aria-label', 'Φωτογραφίες αίτησης');
+  const stage = element('div', '');
+  stage.className = 'casting-carousel-stage';
+  const fallback = element('a', 'Άνοιγμα φωτογραφίας σε νέα καρτέλα');
+  fallback.target = '_blank';
+  fallback.rel = 'noopener noreferrer';
+  fallback.hidden = true;
+  stage.append(fallback);
+  gallery.append(stage);
+
+  const controls = element('div', '');
+  controls.className = 'casting-carousel-controls';
+  const back = element('button', '‹');
+  const forward = element('button', '›');
+  back.type = forward.type = 'button';
+  back.setAttribute('aria-label', 'Προηγούμενη φωτογραφία');
+  forward.setAttribute('aria-label', 'Επόμενη φωτογραφία');
+  const count = element('span', '');
+  count.setAttribute('aria-live', 'polite');
+  controls.append(back, count, forward);
+  if (photos.length > 1) gallery.append(controls);
+
+  let index = 0;
+  let activeImage;
+  function show(position) {
+    index = (position + photos.length) % photos.length;
+    const photo = photos[index];
+    const image = element('img', '');
+    activeImage?.remove();
+    activeImage = image;
+    fallback.hidden = true;
+    fallback.href = attachmentUrl(id, photo);
+    image.alt = 'Φωτογραφία ' + (index + 1) + ' από ' + photos.length;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.addEventListener('error', () => {
+      if (activeImage !== image) return;
+      image.hidden = true;
+      fallback.hidden = false;
+    });
+    image.src = attachmentUrl(id, photo, true);
+    stage.prepend(image);
+    count.textContent = (index + 1) + ' / ' + photos.length;
+  }
+
+  back.addEventListener('click', () => show(index - 1));
+  forward.addEventListener('click', () => show(index + 1));
+  gallery.addEventListener('keydown', event => {
+    if (photos.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  show(0);
+  return gallery;
+}
+
 function render(application) {
   const card = element('article', '');
   const date = element('time', time.format(new Date(application.submittedAt)));
@@ -35,17 +100,17 @@ function render(application) {
     items.append(item);
   }
   card.append(items);
-  if (application.files.length) {
+  const photos = application.files.filter(file => file.startsWith('photos-'));
+  if (photos.length) card.append(photoCarousel(application.id, photos));
+  const video = application.files.find(file => file.startsWith('video-'));
+  if (video) {
     const links = element('div', '');
     links.className = 'casting-attachments';
-    for (const file of application.files) {
-      const label = file.startsWith('video-') ? 'Βίντεο' : 'Φωτογραφία ' + file.split('-')[1].split('.')[0];
-      const link = element('a', label);
-      link.href = '/api/casting-admin?' + new URLSearchParams({ id: application.id, file });
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      links.append(link);
-    }
+    const link = element('a', 'Βίντεο');
+    link.href = attachmentUrl(application.id, video);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    links.append(link);
     card.append(links);
   }
   return card;
