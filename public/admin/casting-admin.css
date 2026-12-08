@@ -1,0 +1,17 @@
+.casting-admin { min-height: 100vh; background: #10110e; color: #f5f3e8; }
+.casting-admin main { max-width: 1000px; margin-inline: auto; padding: 32px var(--page-gutter, 20px) 72px; }
+.casting-admin header { margin-bottom: var(--heading-content-gap, 40px); }
+.casting-admin header img { display: block; object-fit: cover; }
+.casting-admin h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.1; margin: 20px 0 0; }
+.casting-admin h2 { font-size: 23px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.casting-admin article { background: #191b15; border: 1px solid #525744; border-radius: 12px; padding: clamp(16px, 3vw, 28px); margin-block: 0 16px; }
+.casting-admin time { color: #c3c4b5; font-size: 14px; }
+.casting-admin dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 16px 24px; margin: 22px 0; }
+.casting-admin dt { color: #c3c4b5; font-size: 14px; }
+.casting-admin dd { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.casting-admin dd a, .casting-admin #casting-login a { color: #c5dfa9; text-decoration: underline; }
+.casting-admin .casting-attachments { display: flex; flex-wrap: wrap; gap: 8px; }
+.casting-admin .casting-attachments a, .casting-admin button { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; border: 1px solid #677456; border-radius: 6px; color: #edf2e4; background: #252b20; font: inherit; }
+.casting-admin button { cursor: pointer; margin-right: 8px; }
+.casting-admin button:disabled { opacity: .5; cursor: default; }
+.casting-admin [hidden] { display: none; }
