@@ -5,6 +5,7 @@
 .casting-header .brand img { width: 100%; height: auto; }
 .casting-main { max-width: 860px; margin-inline: auto; padding: clamp(52px, 8vw, 112px) 20px; }
 .casting-main h1 { font-size: clamp(54px, 9vw, 110px); line-height: 1; margin: 0 0 18px; }
+.casting-main .casting-call-title { font-size: clamp(29px, 6vw, 72px); line-height: 1.1; }
 .casting-main header { margin-bottom: var(--heading-content-gap, 48px); }
 .casting-main p { max-width: 65ch; }
 .casting-main fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
