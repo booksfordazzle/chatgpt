@@ -33,7 +33,7 @@ function privacyNotice(env, time) {
     contact: 'ermitikos@gmail.com',
     retentionUntil
   };
-  return { ...notice, version: hash(JSON.stringify({ revision: 1, ...notice })) };
+  return { ...notice, version: hash(JSON.stringify({ revision: 2, ...notice })) };
 }
 
 function validateApplication(input) {

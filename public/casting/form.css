@@ -26,6 +26,8 @@
 .casting-privacy { margin-block: 36px 26px; padding: 20px; border: 1px solid #646852; border-radius: 9px; background: #1b1e15; }
 .casting-privacy a, main.casting-terms a { color: var(--casting-ciel); text-decoration: underline; }
 .casting-terms h1 { font-size: clamp(42px, 7vw, 82px); }
+.casting-terms section { margin-block-end: 36px; }
+.casting-terms h2 { font-size: clamp(22px, 3vw, 28px); margin-block: 0 16px; }
 .casting-consent { display: flex; gap: 10px; align-items: baseline; margin-top: 20px; cursor: pointer; }
 .casting-consent input { accent-color: var(--casting-ciel); }
 .casting-main button { background: var(--casting-ciel); color: var(--casting-button-text); border: 0; border-radius: 999px; padding: 12px 23px; min-height: 46px; font: inherit; font-weight: 700; cursor: pointer; }
