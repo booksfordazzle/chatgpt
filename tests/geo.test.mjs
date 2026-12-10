@@ -96,3 +96,23 @@ test('organization identity and default-language alternates use confirmed public
   const html=await load(relative);assert.equal([...html.matchAll(/<h1\b/g)].length,1,relative);assert.match(html,/<h2[^>]*class="chapter-title"/);assert(!html.includes('μπώ'));
  }
 });
+
+test('homepage guide discovery, article social artwork and breadcrumbs remain consistent',async()=>{
+ for(const prefix of ['', 'en/']){
+  const home=await load(prefix+'index.html');
+  const section=home.match(/<section class="home-guides wrap"[\s\S]*?<\/section>/)?.[0];assert(section);assert.equal([...section.matchAll(/<a\b/g)].length,3);
+  for(const [,href] of section.matchAll(/href="([^"]+)"/g))assert(!href.includes('?')&&!href.includes('#'));
+  const listing=await load(prefix+'blog/index.html');
+  for(const [,body]of listing.matchAll(/<article>([\s\S]*?)<\/article>/g))assert.match(body,/<img\b[^>]*alt=""/);
+ }
+ const {articleSocialImages}=await import('../scripts/social-previews.mjs');
+ assert.equal(Object.keys(articleSocialImages).length,16);
+ for(const [relative,image]of Object.entries(articleSocialImages)){
+  const html=await load(relative);assert(html.includes(`property="og:image" content="https://primalcore.gr${image}"`));assert(html.includes('property="og:image:width" content="1200"'));assert(html.includes('property="og:image:height" content="630"'));
+  const png=await readFile('public'+image);assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
+  const breadcrumbs=graph(html).filter(n=>n['@type']==='BreadcrumbList');assert.equal(breadcrumbs.length,1);assert.deepEqual(breadcrumbs[0].itemListElement.map(n=>n.position),[1,2,3]);assert.equal(breadcrumbs[0].itemListElement[2].item,'https://primalcore.gr'+canonicalPath(relative));
+ }
+ const guide=await load('odigos/tallow-gia-prosopo.html');assert.equal(graph(guide).find(n=>n['@type']==='BlogPosting').dateModified,'2026-11-30');
+ assert.match(await load('blog/index.html'),/tallow-gia-prosopo[\s\S]*?datetime="2026-11-30">30 Νοεμβρίου 2026/);
+ assert.equal(graph(guide).find(n=>n['@type']==='BlogPosting').datePublished,undefined,'Do not invent an unknown publication date');
+});
