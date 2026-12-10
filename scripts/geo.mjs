@@ -23,7 +23,7 @@ export function structuredData(html,relative,url) {
   const en=relative.startsWith('en/'),lang=en?'en':'el',home=relative==='index.html'||relative==='en/index.html';
   const nodes=[];
   html=html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi,(_tag,json)=>{const data=JSON.parse(json);nodes.push(...(data['@graph']||[data]));return '';});
-  const managed=new Set(['Organization','Brand','WebSite','WebPage',...(home?['Product','FAQPage']:[])]);
+  const managed=new Set(['Organization','Brand','WebSite','WebPage','BreadcrumbList',...(home?['Product','FAQPage']:[])]);
   const graph=nodes.filter(n=>!managed.has(n['@type']));
   const organization=origin+'/#organization',brand=origin+'/#brand',website=origin+'/#website';
   graph.push({'@type':'Organization','@id':organization,name:'PRIMAL CORE',legalName:'MMTX E.E',sameAs:['https://www.instagram.com/primalcore.gr/','https://www.facebook.com/primalcore.gr/'],url:origin+'/',logo:{'@type':'ImageObject',url:origin+'/assets/email-bull.png',width:480,height:350},foundingLocation:{'@type':'Place',name:'Greece'},knowsAbout:["Natural skincare",'Beef tallow balm','Chios mastic oil','Minimalist five-ingredient skincare','Post-shave skincare']},
@@ -42,6 +42,14 @@ export function structuredData(html,relative,url) {
     const image=main.match(/<img\b[^>]*src="([^"]+)"/)?.[1]||html.match(/<meta\b(?=[^>]*property="og:image")(?=[^>]*content="([^"]+)")[^>]*>/)?.[1];
     // Publication dates are unknown: emit only the actual visible edit date.
     graph.push({'@type':'BlogPosting','@id':url+'#article',url,headline:plainText(main.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]||''),inLanguage:lang,mainEntityOfPage:{'@id':url+'#webpage'},author:{'@id':organization},publisher:{'@id':organization},dateModified:editorial[1],...(image?{image:[new URL(image,origin+'/'+relative).href]}:{})});
+  }
+  if(editorial && !relative.endsWith('index.html')){
+    const headline=plainText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'');
+    graph.push({'@type':'BreadcrumbList','@id':url+'#breadcrumbs',itemListElement:[
+      {'@type':'ListItem',position:1,name:en?'Home':'Αρχική',item:origin+(en?'/en':'/')},
+      {'@type':'ListItem',position:2,name:'Blog',item:origin+(en?'/en/blog':'/blog')},
+      {'@type':'ListItem',position:3,name:headline,item:url}
+    ]});
   }
   const json=JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c');
   return html.replace('</head>',`<script type="application/ld+json">${json}</script></head>`);

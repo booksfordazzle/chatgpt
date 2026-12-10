@@ -1,6 +1,7 @@
 import { copyFile, cp, mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { discoveryPages, llmsFiles, structuredData } from './geo.mjs';
+import { articleSocialImages } from './social-previews.mjs';
 import { SITE_URL, SOCIAL_IMAGE, canonicalPath } from '../site.config.mjs';
 const out = process.env.OUTPUT_DIR || 'dist';
 await rm(out, { recursive: true, force: true }); await mkdir(out, { recursive: true }); await cp('public', out, { recursive: true });
@@ -33,9 +34,9 @@ async function visit(dir) {
     return target.origin===SITE_URL?`${name}="${escape(target.pathname+target.search+target.hash)}"`:attribute;
   });
   const readMeta = key => html.match(new RegExp('<meta\\b(?=[^>]*(?:property|name)="'+key+'")(?=[^>]*content="([^\"]+)")[^>]*>', 'i'))?.[1];
-  const imageUrl = new URL(readMeta('og:image') || SOCIAL_IMAGE.path, SITE_URL);
+  const imageUrl = new URL(articleSocialImages[relative] || readMeta('og:image') || SOCIAL_IMAGE.path, SITE_URL);
   if (imageUrl.origin !== SITE_URL) throw new Error('Social images must use SITE_URL: ' + relative);
-  const socialImage = { url: imageUrl.href, width: readMeta('og:image:width') || SOCIAL_IMAGE.width, height: readMeta('og:image:height') || SOCIAL_IMAGE.height, alt: readMeta('og:image:alt') || SOCIAL_IMAGE.alt };
+  const socialImage = { url: imageUrl.href, width: articleSocialImages[relative] ? 1200 : readMeta('og:image:width') || SOCIAL_IMAGE.width, height: articleSocialImages[relative] ? 630 : readMeta('og:image:height') || SOCIAL_IMAGE.height, alt: articleSocialImages[relative] ? readMeta('og:title') || 'PRIMAL CORE' : readMeta('og:image:alt') || SOCIAL_IMAGE.alt };
   html = html.replace(/<link\b(?=[^>]*rel="canonical")[^>]*>/gi,'').replace(/<meta\b(?=[^>]*(?:name|property)="(?:og:url|og:image(?::(?:alt|width|height))?|twitter:image(?::alt)?)")[^>]*>/gi,'');
   const metadata = `<link rel="canonical" href="${escape(url)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(socialImage.url)}"><meta property="og:image:width" content="${socialImage.width}"><meta property="og:image:height" content="${socialImage.height}"><meta property="og:image:alt" content="${escape(socialImage.alt)}"><meta name="twitter:image" content="${escape(socialImage.url)}"><meta name="twitter:image:alt" content="${escape(socialImage.alt)}">`;
   // Clean directory indexes such as /en and /blog have file-like URL bases.

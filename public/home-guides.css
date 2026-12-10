@@ -1,0 +1,5 @@
+.home-guides{padding-block:clamp(64px,8vw,112px)}
+.home-guides h2{margin:0 0 var(--heading-content-gap,56px)}
+.home-guides ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;list-style:none;padding:0;margin:0}
+.home-guides a{display:block;border-top:1px solid #34362f;padding:24px 0;color:inherit;text-underline-offset:6px;line-height:1.6}
+@media(max-width:760px){.home-guides ul{grid-template-columns:1fr;gap:12px}}
