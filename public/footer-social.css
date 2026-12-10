@@ -1,1 +1,9 @@
 .site-footer .footer-social{display:flex;flex-wrap:wrap;gap:12px;margin-block:28px}.site-footer .footer-social a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;border-radius:50%;background:#efeee5;color:#080908;text-decoration:none}.footer-social svg{display:block;fill:currentColor;flex:none}.site-footer .footer-social a:hover{background:#d7d8c6}.site-footer .footer-social a:focus-visible{outline:2px solid #efeee5;outline-offset:4px}
+/* Keep the complete footer on one line at every viewport width. */
+.site-footer a,.site-footer a:hover,.site-footer a:focus-visible{text-decoration:none}
+.site-footer:has(.footer-social){display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-padding-inline:6px}
+.site-footer:has(.footer-social)>div{margin:0;align-items:center;flex-wrap:nowrap;flex-shrink:0;white-space:nowrap}
+.site-footer .footer-social{margin:0;flex-wrap:nowrap;flex-shrink:0;padding:6px}
+.site-footer:has(.footer-social) .footer-meta{margin:0;align-items:center;flex-wrap:nowrap;flex-shrink:0;white-space:nowrap}
+@media(max-width:760px){.site-footer:has(.footer-social){gap:24px}.site-footer:has(.footer-social)>div{justify-content:flex-start;gap:18px}.site-footer:has(.footer-social) .footer-meta{font-size:12px;gap:12px}}
+@media print{.site-footer:has(.footer-social){display:none}}
